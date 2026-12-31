@@ -48,6 +48,7 @@ export default defineRailway(() => {
       env: {
         FLASK_SQLALCHEMY_DATABASE_URI: "${{Postgres.DATABASE_URL}}",
         FLASK_SECRET_KEY: "${{web.FLASK_SECRET_KEY}}",
+        FLASK_S3_BUCKET: "${{app-photos.BUCKET}}",
         ...env,
       },
     });
@@ -61,7 +62,6 @@ export default defineRailway(() => {
 
   // Daily, in the middle of the night in the US.
   const backups = job("backups", "0 10 * * *", "flask backup", {
-    FLASK_S3_BUCKET: "${{app-photos.BUCKET}}",
     FLASK_S3_ENDPOINT_URL: "${{app-photos.ENDPOINT}}",
     FLASK_S3_REGION: "${{app-photos.REGION}}",
     FLASK_S3_ACCESS_KEY_ID: "${{app-photos.ACCESS_KEY_ID}}",
