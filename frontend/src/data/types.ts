@@ -99,7 +99,6 @@ export interface PrivacySettings {
   steps: boolean;
   sleep: boolean;
   restDays: boolean;
-  water: boolean;
 }
 
 export interface NotifySettings {
@@ -454,7 +453,6 @@ export interface DailyMetric {
   day: string;
   steps: number | null;
   sleepHours: number | null;
-  waterGlasses: number | null;
   restDay: boolean;
 }
 

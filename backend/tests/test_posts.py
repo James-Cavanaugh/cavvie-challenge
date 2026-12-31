@@ -82,11 +82,15 @@ def test_old_private_weigh_ins_stay_hidden(app, sam, rosa):
     assert weigh_in(sam, 214).get_json()["post"]["data"]["change"] is None
 
 
-def test_calories_private_by_default(sam, rosa):
+def test_calories_are_shared_until_hidden(sam, rosa):
     sam.post("/api/posts", json={"title": "Daily calories", "data": {"type": "calories", "consumed": 1800, "target": 2100, "shareNumber": True}})
-    seen = rosa.get("/api/posts").get_json()["items"]
-    cal = next(p for p in seen if p["kind"] == "calories")
-    assert cal["data"]["consumed"] is None  # profile default: calories private
+
+    def eaten():
+        return next(p for p in rosa.get("/api/posts").get_json()["items"] if p["kind"] == "calories")["data"]["consumed"]
+
+    assert eaten() == 1800
+    sam.patch("/api/me", json={"privacy": {"calories": False}})
+    assert eaten() is None
 
 
 def test_retroactive_logging(sam):
@@ -174,6 +178,7 @@ def test_goal_resting_on_a_private_weigh_in_shows_no_numbers(app, sam, rosa):
 
 
 def test_private_calories_hide_meal_item_calories(sam, rosa):
+    sam.patch("/api/me", json={"privacy": {"calories": False}})
     meal = {"title": "Lunch", "data": {"type": "meal", "mealType": "lunch", "items": [{"name": "Chicken burrito", "calories": 1000, "amount": "1 large"}]}}
     post = sam.post("/api/posts", json=meal).get_json()["post"]
     seen = rosa.get(f"/api/posts/{post['id']}").get_json()["data"]

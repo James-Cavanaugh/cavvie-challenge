@@ -93,6 +93,10 @@ export class AmbientEngine {
     this.colors = settings.colors;
     window.addEventListener("resize", this.onResize, { passive: true });
     window.addEventListener("pointermove", this.onPointer, { passive: true });
+    window.addEventListener("touchstart", this.onTouch, { passive: true });
+    window.addEventListener("touchmove", this.onTouch, { passive: true });
+    window.addEventListener("touchend", this.onLeave, { passive: true });
+    window.addEventListener("touchcancel", this.onLeave, { passive: true });
     document.documentElement.addEventListener("pointerleave", this.onLeave);
     document.addEventListener("visibilitychange", this.onVisibility);
     window.addEventListener(PULSE_EVENT, this.onPulse);
@@ -116,6 +120,10 @@ export class AmbientEngine {
     cancelAnimationFrame(this.raf);
     window.removeEventListener("resize", this.onResize);
     window.removeEventListener("pointermove", this.onPointer);
+    window.removeEventListener("touchstart", this.onTouch);
+    window.removeEventListener("touchmove", this.onTouch);
+    window.removeEventListener("touchend", this.onLeave);
+    window.removeEventListener("touchcancel", this.onLeave);
     document.documentElement.removeEventListener("pointerleave", this.onLeave);
     document.removeEventListener("visibilitychange", this.onVisibility);
     window.removeEventListener(PULSE_EVENT, this.onPulse);
@@ -133,12 +141,23 @@ export class AmbientEngine {
   };
 
   private onPointer = (e: PointerEvent) => {
-    // Touch has no hover: following a scrolling thumb would only distract.
-    if (e.pointerType === "touch" || !this.settings.cursor || !this.settings.animate || this.resting) return;
-    if (this.target.on === 0 && this.pointer.on < 0.02) Object.assign(this.pointer, { x: e.clientX, y: e.clientY });
-    this.target = { x: e.clientX, y: e.clientY, on: knobs.cursor };
-    this.busyUntil = performance.now() + 1200;
+    if (e.pointerType !== "touch") this.follow(e.clientX, e.clientY, true);
   };
+
+  /** Touch events, because pointer events stop as soon as a finger starts to scroll. */
+  private onTouch = (e: TouchEvent) => {
+    const finger = e.touches[0];
+    // At the quiet frame rate: the phone is usually scrolling at the same time.
+    if (finger) this.follow(finger.clientX, finger.clientY, this.settings.speed === 0);
+  };
+
+  private follow(x: number, y: number, fullRate: boolean) {
+    if (!this.settings.cursor || !this.settings.animate || this.resting) return;
+    if (this.target.on === 0 && this.pointer.on < 0.02) Object.assign(this.pointer, { x, y });
+    this.target = { x, y, on: knobs.cursor };
+    if (fullRate) this.busyUntil = performance.now() + 1200;
+    this.start();
+  }
 
   private onLeave = () => {
     this.target.on = 0;

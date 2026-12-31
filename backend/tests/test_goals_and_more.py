@@ -59,8 +59,15 @@ def test_metrics_privacy(sam, rosa):
     sam.patch("/api/me", json={"privacy": {"sleep": False}})
     seen = rosa.get("/api/users/sam/metrics").get_json()["items"][0]
     assert seen["steps"] == 9000 and seen["sleepHours"] is None
-    assert "energy" not in seen
-    assert sam.put("/api/metrics", json={"day": today, "energy": 3}).status_code == 422
+
+
+def test_retired_numbers_are_ignored(sam):
+    """A tab left open on an older version still sends them."""
+    row = sam.put("/api/metrics", json={"day": date.today().isoformat(), "steps": 500, "waterGlasses": 4, "energy": 3})
+    assert row.status_code == 200 and row.get_json()["steps"] == 500
+    assert "waterGlasses" not in row.get_json() and "energy" not in row.get_json()
+    saved = sam.patch("/api/me", json={"privacy": {"steps": False, "water": True}}).get_json()["privacy"]
+    assert saved["steps"] is False and "water" not in saved
 
 
 def test_calendar_expands_weekly_plans(sam):

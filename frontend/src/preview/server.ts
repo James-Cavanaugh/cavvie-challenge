@@ -426,8 +426,8 @@ export class PreviewServer {
     on("PUT", "/metrics", ({ body: b }) => {
       if (b.day > addDays(today(), 1)) fail(422, "That day hasn't happened yet.");
       const id = `${ME}:${b.day}`;
-      const row = { ...(db.get("metrics", id) ?? { id, userId: ME, day: b.day as string, steps: null, sleepHours: null, waterGlasses: null, restDay: false }) };
-      for (const key of ["steps", "sleepHours", "waterGlasses"] as const) if (key in b) row[key] = b[key];
+      const row = { ...(db.get("metrics", id) ?? { id, userId: ME, day: b.day as string, steps: null, sleepHours: null, restDay: false }) };
+      for (const key of ["steps", "sleepHours"] as const) if (key in b) row[key] = b[key];
       if (b.restDay != null) row.restDay = b.restDay;
       db.put("metrics", row);
       for (const post of this.evaluate()) send("post:new", post);
@@ -784,9 +784,9 @@ export class PreviewServer {
     return this.db.all(table).filter((r) => r.userId === ME || r.shared);
   }
 
-  private metricJson(m: { day: string; steps: number | null; sleepHours: number | null; waterGlasses: number | null; restDay: boolean }, owner: UserRow) {
+  private metricJson(m: { day: string; steps: number | null; sleepHours: number | null; restDay: boolean }, owner: UserRow) {
     const show = <T,>(key: PrivacyKey, value: T) => (owner.id === ME || owner.privacy[key] ? value : null);
-    return { day: m.day, steps: show("steps", m.steps), sleepHours: show("sleep", m.sleepHours), waterGlasses: show("water", m.waterGlasses), restDay: Boolean(show("rest_days", m.restDay)) };
+    return { day: m.day, steps: show("steps", m.steps), sleepHours: show("sleep", m.sleepHours), restDay: Boolean(show("rest_days", m.restDay)) };
   }
 
   private mostUsed<T>(kind: "workout" | "meal", posts: number, limit: number, pick: (d: PostData) => [string, T][]): T[] {

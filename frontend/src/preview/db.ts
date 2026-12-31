@@ -27,7 +27,7 @@ export interface UserRow {
   notify: { mentions: boolean; comments: boolean; reactions: boolean; reminders: boolean; reminderHour: number };
   appearance: unknown;
 }
-export type PrivacyKey = "calories" | "height" | "steps" | "sleep" | "rest_days" | "water";
+export type PrivacyKey = "calories" | "height" | "steps" | "sleep" | "rest_days";
 export interface PostRow {
   id: string;
   userId: string;
@@ -69,7 +69,7 @@ export interface GoalRow {
   createdAt: number;
 }
 export interface CheckinRow { id: string; goalId: string; day: string }
-export interface MetricRow { id: string; userId: string; day: string; steps: number | null; sleepHours: number | null; waterGlasses: number | null; restDay: boolean }
+export interface MetricRow { id: string; userId: string; day: string; steps: number | null; sleepHours: number | null; restDay: boolean }
 export interface PlanRow { id: string; userId: string; title: string; kind: "workout" | "stretch" | "cardio" | "rest" | "other"; startDay: string; repeat: "none" | "weekly"; weekdays: number[]; untilDay: string | null; routineId: string | null; startTime: string | null; items: RoutineItem[] | null; doneDays: string[]; skipDays: string[]; hostPlanId: string | null; hostDay: string | null; notes: string }
 export interface EarnedRow { id: string; userId: string; key: string; day: string }
 export interface InviteRow { id: string; hint: string; label: string; maxUses: number | null; expiresAt: number | null; revoked: boolean; at: number }

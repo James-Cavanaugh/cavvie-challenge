@@ -1,3 +1,8 @@
+/* Short and long pages line up: the scrollbar's room is always kept. */
+:global(html):has(.screen) {
+  scrollbar-gutter: stable;
+}
+
 .screen {
   min-height: 100dvh;
   display: flex;
@@ -24,23 +29,37 @@
   margin-inline: auto;
 }
 
-.count {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--ink-secondary);
-}
-
 .skip {
   margin-left: auto;
   margin-right: calc(var(--space-3) * -1);
 }
 
-.bars {
+/* Takes its room from the start, so the page below never jumps. */
+.progress {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: var(--space-3);
   max-width: 960px;
   margin-inline: auto;
   padding-bottom: var(--space-3);
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+.progress[data-shown="false"] {
+  opacity: 0;
+}
+
+.bars {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+}
+
+.count {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-secondary);
 }
 
 .bars span {
@@ -60,7 +79,7 @@
   background: var(--volt);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform var(--dur-slow) var(--ease-out);
+  transition: transform 480ms var(--ease-out);
 }
 
 .bars span[data-on="true"]::after {
@@ -75,8 +94,12 @@
   flex-direction: column;
 }
 
-.page {
+.main {
   flex: 1;
+  overflow-x: clip;
+}
+
+.page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
@@ -85,7 +108,27 @@
   max-width: 592px;
   margin-inline: auto;
   padding: var(--space-6) var(--space-4) var(--space-8);
-  animation: slide-forward var(--dur-slow) var(--ease-out);
+}
+
+/* The parts of a page follow each other in. */
+.page > * {
+  animation: slide-forward 420ms var(--ease-out) backwards;
+}
+
+.page[data-way="back"] > * {
+  animation-name: slide-back;
+}
+
+.page > :nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.page > :nth-child(3) {
+  animation-delay: 100ms;
+}
+
+.page > :nth-child(n + 4) {
+  animation-delay: 150ms;
 }
 
 /* Quiets the scene behind text that has no card, where there are no margins to show it in. */
@@ -93,10 +136,6 @@
   .page {
     background: var(--veil-page);
   }
-}
-
-.page[data-way="back"] {
-  animation-name: slide-back;
 }
 
 .wide {
@@ -239,26 +278,108 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  padding-bottom: var(--space-3);
-  animation: fade-in var(--dur-base) var(--ease-out);
+  padding: var(--space-1) 0 var(--space-3);
 }
 
-.amount {
+.below {
+  padding-top: var(--space-3);
+}
+
+.pace,
+.sum {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-6);
+}
+
+.tiles {
+  display: grid;
+  gap: var(--space-2);
+}
+
+@media (min-width: 560px) {
+  .tiles {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}
+
+.tile {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+}
+
+.tile:active {
+  transform: scale(0.985);
+}
+
+.tile:has(:checked) {
+  background: var(--volt-surface);
+  box-shadow: inset 0 0 0 2px var(--volt-text);
+}
+
+.tile:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.tile strong {
+  font-size: var(--text-title);
+}
+
+.tile span {
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.sum dl {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.sum dl > div {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  padding: var(--space-3) 0;
 }
 
-.target {
+.sum dl > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.sum dt {
+  color: var(--ink-secondary);
+}
+
+.sum dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.sum .total dt {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sum .total dd {
   font-size: var(--text-lg);
-  font-weight: 600;
-}
-
-.target strong {
-  font-size: var(--text-stat-xl);
-  font-weight: 600;
-  line-height: 1.1;
+  color: var(--volt-text);
 }
 
 /* ---------- Choices ---------- */

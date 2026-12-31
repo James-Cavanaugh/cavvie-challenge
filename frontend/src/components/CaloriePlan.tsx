@@ -98,7 +98,7 @@ export function CaloriePlan({ onSaved }: { onSaved?: () => void }) {
         {!fuel.canCut && <p className={s.note}>For your age or weight, eating enough comes first, so a deficit isn’t offered here.</p>}
         {aim !== "keep" && !(aim === "lose" && !fuel.canCut) && (
           <div className={s.amount}>
-            <span className={s.legend}>{aim === "lose" ? "Deficit each day" : "Extra each day"}</span>
+            <span className={s.legend}>{aim === "lose" ? "Eat less than you burn by" : "Eat more than you burn by"}</span>
             <Stepper label={aim === "lose" ? "Daily deficit" : "Daily surplus"} value={amount} onChange={(n) => set({ adjust: aim === "lose" ? -n : n })} step={50} min={50} max={1000} unit="cal" />
             <span className={s.pace}>{weeklyPounds(amount)}</span>
           </div>

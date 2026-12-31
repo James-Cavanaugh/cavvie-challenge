@@ -164,14 +164,14 @@ await step("profile + other profile", async () => {
 
 await step("settings toggle", async () => {
   await page.goto(BASE + "/settings");
-  const t = page.getByRole("switch", { name: /Share water/ });
+  const t = page.getByRole("switch", { name: /Share steps/ });
   const was = await t.isChecked();
   await t.click({ force: true });
   await page.waitForTimeout(600);
   await page.reload();
-  const now = await page.getByRole("switch", { name: /Share water/ }).isChecked();
+  const now = await page.getByRole("switch", { name: /Share steps/ }).isChecked();
   if (now === was) throw new Error("privacy toggle did not persist");
-  await page.getByRole("switch", { name: /Share water/ }).click({ force: true });
+  await page.getByRole("switch", { name: /Share steps/ }).click({ force: true });
   await shot("12-settings");
 });
 
@@ -256,11 +256,8 @@ await step("sign up with invite", async () => {
   await heading("How active are you?");
   await page.getByText("On your feet, or exercise").click();
   await next.click();
-  await heading("What are you going for?");
-  await page.getByText("Lose weight").click();
-  await next.click();
-  await heading("Who sees what?");
-  await page.getByRole("switch", { name: /Share water/ }).click();
+  await heading("What’s your eating goal?");
+  await page.getByText("Lose weight", { exact: true }).click();
   await next.click();
   await heading("What should we tell you about?");
   await next.click();
@@ -270,12 +267,13 @@ await step("sign up with invite", async () => {
   await page.reload();
   await heading("What should we tell you about?");
   await next.click();
+  await heading("Make it yours");
   await page.getByRole("button", { name: "Finish" }).click();
   await heading("You’re all set");
   await page.getByRole("button", { name: "Open the app" }).click();
   await page.locator("article").first().waitFor({ timeout: 15000 });
   const me = await page.evaluate(() => fetch("/api/me").then((r) => r.json()));
-  const got = JSON.stringify([me.setupDone, me.heightIn, me.nutrition.birthYear, me.nutrition.sex, me.nutrition.activity, me.nutrition.adjust, me.privacy.water]);
+  const got = JSON.stringify([me.setupDone, me.heightIn, me.nutrition.birthYear, me.nutrition.sex, me.nutrition.activity, me.nutrition.adjust, me.privacy.calories]);
   if (got !== '[true,68,1990,"female","active",-500,true]') throw new Error(`setup saved ${got}`);
   await page.reload();
   await page.locator("article").first().waitFor({ timeout: 15000 });

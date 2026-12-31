@@ -167,7 +167,7 @@ export default function LogHub() {
                   <button type="button" className={s.quickRow} onClick={() => setDayStats(true)}>
                     <Footprints size={20} aria-hidden className={s.quickIcon} />
                     <span className={s.quickText}>
-                      Steps, sleep and water
+                      Steps and sleep
                       <span className={s.quickMeta}>{todayStats.data?.items[0] ? describeDay(todayStats.data.items[0]) : "Today’s day stats, or mark a rest day"}</span>
                     </span>
                     <ChevronRight size={18} aria-hidden className={s.chev} />
@@ -233,6 +233,5 @@ function describeDay(m: DailyMetric): string {
   if (m.restDay) parts.push("Rest day");
   if (m.steps != null) parts.push(`${fmt(m.steps)} steps`);
   if (m.sleepHours != null) parts.push(`${fmt(m.sleepHours, 1)} h sleep`);
-  if (m.waterGlasses != null) parts.push(`${m.waterGlasses} water`);
   return parts.length ? `Today: ${parts.join(" · ")}` : "Today’s day stats, or mark a rest day";
 }

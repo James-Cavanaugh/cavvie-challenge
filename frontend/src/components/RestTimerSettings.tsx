@@ -3,6 +3,7 @@ import { Timer } from "lucide-react";
 import { errorMessage } from "../lib/api";
 import { formatSeconds } from "../lib/util";
 import { useStore } from "../state/store";
+import { Reveal } from "../motion/Reveal";
 import { useToast } from "./Toast";
 import { Chip, Stepper, Toggle } from "./ui";
 import s from "./RestTimerSettings.module.css";
@@ -35,10 +36,10 @@ export function RestTimerSettings() {
 
   return (
     <div className={s.box}>
-      <Toggle icon={Timer} checked={value.restTimer} onChange={(restTimer) => change({ restTimer })} label="Rest timer" description="A countdown each time you check off a set." />
-      {value.restTimer && (
+      <Toggle icon={Timer} checked={value.restTimer} onChange={(restTimer) => change({ restTimer })} label="Rest timer between sets" description="For lifting. When you check off a set, a countdown shows how long to rest before the next one." />
+      <Reveal open={value.restTimer}>
         <div className={s.length}>
-          <span className={s.label}>Usual rest: {formatSeconds(value.restSec)}</span>
+          <span className={s.label}>Rest for {formatSeconds(value.restSec)}</span>
           <div className={s.presets} role="group" aria-label="Rest length">
             {PRESETS.map((sec) => (
               <Chip key={sec} selected={value.restSec === sec} onClick={() => change({ restSec: sec })}>
@@ -48,7 +49,7 @@ export function RestTimerSettings() {
           </div>
           <Stepper label="Rest in seconds" value={value.restSec} onChange={(restSec) => change({ restSec })} step={15} min={15} max={900} unit="sec" />
         </div>
-      )}
+      </Reveal>
     </div>
   );
 }

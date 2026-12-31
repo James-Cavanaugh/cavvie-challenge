@@ -3,14 +3,15 @@ import { useSyncExternalStore } from "react";
 import { storageKey } from "../preview/mode";
 import { PALETTES, paletteVars, type Mode, type PaletteId } from "./palettes";
 
+/** `reacts`: the scene answers the mouse or a finger. */
 export const VISUAL_THEMES = [
-  { id: "summit", name: "Summit", blurb: "Contour lines drifting over quiet terrain." },
-  { id: "flow", name: "Flow", blurb: "Slow light and soft, silky color." },
-  { id: "signal", name: "Signal", blurb: "A precise grid with pulses of light." },
-  { id: "constellation", name: "Constellation", blurb: "Linked points of light with depth." },
-  { id: "eclipse", name: "Eclipse", blurb: "Cinematic beams and deep shadow." },
-  { id: "momentum", name: "Momentum", blurb: "Layered shapes that lean into motion." },
-  { id: "focus", name: "Focus", blurb: "No background. Only your group." },
+  { id: "summit", name: "Summit", blurb: "Contour lines drifting over quiet terrain.", reacts: true },
+  { id: "flow", name: "Flow", blurb: "Slow light and soft, silky color.", reacts: true },
+  { id: "signal", name: "Signal", blurb: "A precise grid with pulses of light.", reacts: true },
+  { id: "constellation", name: "Constellation", blurb: "Linked points of light with depth.", reacts: true },
+  { id: "eclipse", name: "Eclipse", blurb: "Cinematic beams and deep shadow.", reacts: true },
+  { id: "momentum", name: "Momentum", blurb: "Layered shapes that lean into motion.", reacts: true },
+  { id: "focus", name: "Focus", blurb: "No background. Only your group.", reacts: false },
 ] as const;
 
 export type VisualTheme = (typeof VISUAL_THEMES)[number]["id"];

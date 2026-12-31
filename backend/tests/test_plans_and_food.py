@@ -211,6 +211,7 @@ def test_macro_targets():
 
 
 def test_macros_are_optional_and_private_with_calories(sam, rosa):
+    sam.patch("/api/me", json={"privacy": {"calories": False}})
     items = [{"name": "Eggs", "calories": 140, "protein": 12, "carbs": 1, "fat": 10}, {"name": "Toast", "calories": 80}]
     post = sam.post("/api/posts", json={"title": "Breakfast", "data": {"type": "meal", "mealType": "breakfast", "items": items}}).get_json()["post"]
     assert post["data"]["items"][0]["protein"] == 12 and post["data"]["items"][1]["protein"] is None

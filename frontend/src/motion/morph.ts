@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { isMotionReduced } from "../theme/appearance";
 
 /** Longest wait for the next screen. Past it the change simply isn't animated. */
@@ -79,6 +80,14 @@ export function morph({ go, from, to, name, back }: Morph) {
     if (target) target.style.viewTransitionName = "";
     delete root.dataset.morph;
   });
+}
+
+/** Fades the whole screen from one look to the next, for a change of colors. */
+export function crossfade(change: () => void) {
+  if (off || typeof document.startViewTransition !== "function" || isMotionReduced()) return change();
+  const transition = document.startViewTransition(() => flushSync(change));
+  transition.ready.catch(() => undefined); // skipped, for example because another one started
+  transition.finished.catch(() => undefined);
 }
 
 /** True for a click the app should handle itself: not "open in a new tab" and the like. */

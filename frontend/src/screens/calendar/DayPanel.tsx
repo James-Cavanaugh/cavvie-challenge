@@ -7,7 +7,7 @@ import { Avatar, Button, CategoryGlyph } from "../../components/ui";
 import { DayMetrics } from "../../components/DayMetrics";
 import { CATEGORY } from "../../lib/categories";
 import { parseDay, worthShowing } from "../../lib/calendar";
-import { clock, cx, onDay, fmt, plural } from "../../lib/util";
+import { clock, cx, onDay, fmt } from "../../lib/util";
 import { PlanRow, type PlanActions } from "./PlanRow";
 import s from "../Calendar.module.css";
 
@@ -104,14 +104,13 @@ export function DayPanel({ day, today, cell, plans, metric, mine, group, loading
   );
 }
 
-const hasStats = (m: DailyMetric) => m.restDay || m.steps !== null || m.sleepHours !== null || m.waterGlasses !== null;
+const hasStats = (m: DailyMetric) => m.restDay || m.steps !== null || m.sleepHours !== null;
 
 function describe(m: DailyMetric): string {
   return [
     m.restDay && "Rest day",
     m.steps !== null && `${fmt(m.steps)} steps`,
     m.sleepHours !== null && `${fmt(m.sleepHours, 1)} h sleep`,
-    m.waterGlasses !== null && `${plural(m.waterGlasses, "glass", "glasses")} of water`,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -125,7 +124,7 @@ function DayStats({ day, metric, open, onOpen, onSaved }: { day: string; metric?
       <button type="button" className={s.statsToggle} aria-expanded={open} aria-controls={id} onClick={() => onOpen(!open)}>
         <span className={s.itemText}>
           <span className={s.itemTitle}>Day stats</span>
-          <span className={s.itemMeta}>{metric && hasStats(metric) ? describe(metric) : "Steps, sleep, water, or a rest day"}</span>
+          <span className={s.itemMeta}>{metric && hasStats(metric) ? describe(metric) : "Steps, sleep, or a rest day"}</span>
         </span>
         <ChevronDown size={20} aria-hidden className={cx(s.chevron, open && s.chevronOpen)} />
       </button>

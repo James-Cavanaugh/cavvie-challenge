@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { AnimatePresence, type Variants } from "motion/react";
+import * as m from "motion/react-m";
 import { ArrowRight, Bell, ChevronLeft, Eye, Palette, Scale, SlidersHorizontal, TrendingDown, TrendingUp, Utensils, Equal, type LucideIcon } from "lucide-react";
 import type { Activity, MacroSplit, Nutrition, Sex } from "../../data/types";
 import { Logo } from "../../components/AppShell";
@@ -7,11 +9,13 @@ import { DevicePush } from "../../components/DevicePush";
 import { ColorPicker, ThemePicker } from "../../components/LookPicker";
 import { RestTimerSettings } from "../../components/RestTimerSettings";
 import { useToast } from "../../components/Toast";
-import { Button, Chip, Field, Segmented, Select, Stepper, Toggle } from "../../components/ui";
+import { Button, Chip, Field, Segmented, Select, Toggle } from "../../components/ui";
 import { errorMessage } from "../../lib/api";
 import { ACTIVITY, SPLITS, fuelFor, heightFrom, plausibleBirthYear, weeklyPounds } from "../../lib/nutrition";
-import { HOURS, NOTIFY, PRIVACY, hourLabel, timeZones } from "../../lib/settings";
+import { HOURS, NOTIFY, hourLabel, timeZones } from "../../lib/settings";
 import { cx, fmt } from "../../lib/util";
+import { Reveal } from "../../motion/Reveal";
+import { Ticker } from "../../motion/Ticker";
 import { PREVIEW } from "../../preview/mode";
 import { useStore } from "../../state/store";
 import { PALETTES } from "../../theme/palettes";
@@ -20,25 +24,24 @@ import { OptionCards } from "./OptionCards";
 import { SamplePost } from "./SamplePost";
 import s from "./Setup.module.css";
 
-type StepId = "welcome" | "you" | "activity" | "food" | "privacy" | "notify" | "look" | "done";
+type StepId = "welcome" | "you" | "activity" | "food" | "notify" | "look" | "done";
 type Aim = "lose" | "keep" | "gain";
 
 const STEPS: { id: StepId; title: string; intro: string }[] = [
   { id: "welcome", title: "", intro: "" },
   { id: "you", title: "A little about you", intro: "Your calorie estimate uses these. Leave out anything you’d rather not share." },
   { id: "activity", title: "How active are you?", intro: "Think of a usual week, training included." },
-  { id: "food", title: "What are you going for?", intro: "This sets your daily calories. Only you see your plan." },
-  { id: "privacy", title: "Who sees what?", intro: "Turn a number off and the group sees that you logged it, not the number. Weigh-ins are always shared." },
+  { id: "food", title: "What’s your eating goal?", intro: "Your body burns a certain number of calories a day. Eat less than that and you lose weight, eat more and you gain. Only you see this." },
   { id: "notify", title: "What should we tell you about?", intro: "Pick what’s worth a notification." },
-  { id: "look", title: "Make it yours", intro: "Tap around. The whole app changes as you go." },
+  { id: "look", title: "Make it yours", intro: "Tap a color or a background and the whole app changes. Most backgrounds follow your mouse or finger, so move around." },
   { id: "done", title: "You’re all set", intro: "" },
 ];
 const QUESTIONS = STEPS.length - 2;
 
 const AIMS: { value: Aim; label: string; hint: string; icon: LucideIcon }[] = [
-  { value: "lose", label: "Lose weight", hint: "Eat a bit less than you burn", icon: TrendingDown },
-  { value: "keep", label: "Stay where I am", hint: "Eat about what you burn", icon: Equal },
-  { value: "gain", label: "Gain weight", hint: "Eat a bit more than you burn", icon: TrendingUp },
+  { value: "lose", label: "Lose weight", hint: "Eat less than your body burns", icon: TrendingDown },
+  { value: "keep", label: "Stay where I am", hint: "Eat the same as your body burns", icon: Equal },
+  { value: "gain", label: "Gain weight", hint: "Eat more than your body burns", icon: TrendingUp },
 ];
 
 /**
@@ -58,23 +61,18 @@ export default function Setup({ onClose }: { onClose: () => void }) {
   const [inches, setInches] = useState(me.heightIn ? String(Math.round(me.heightIn % 12)) : "");
   const [born, setBorn] = useState(me.nutrition.birthYear ? String(me.nutrition.birthYear) : "");
   const [plan, setPlan] = useState<Nutrition>(me.nutrition);
-  const [privacy, setPrivacy] = useState(me.privacy);
   const [notify, setNotify] = useState(me.notify);
   const [timezone, setTimezone] = useState(me.timezone);
   const [busy, setBusy] = useState(false);
   const [checked, setChecked] = useState(false); // errors show after the first try to continue
   const zones = useMemo(() => timeZones(me.timezone), [me.timezone]);
 
-  // Which way the page slides in, and a fresh start at the top for each.
-  const heading = useRef<HTMLHeadingElement>(null);
-  const last = useRef(at);
-  const back = at < last.current;
-  useEffect(() => {
-    if (last.current === at) return;
-    last.current = at;
-    window.scrollTo(0, 0);
-    heading.current?.focus({ preventScroll: true });
-  }, [at]);
+  // Which way the pages slide.
+  const [move, setMove] = useState({ at, way: 1 });
+  if (move.at !== at) setMove({ at, way: at > move.at ? 1 : -1 });
+  // The page on screen. Behind `at` while the last one leaves, when a second click would answer the wrong page.
+  const arrived = useRef(at);
+
   useEffect(() => {
     const before = document.title;
     document.title = "Set up · Cavvie Challenge";
@@ -93,6 +91,9 @@ export default function Setup({ onClose }: { onClose: () => void }) {
   const adjust = plan.adjust !== null && plan.adjust < 0 && !fuel.canCut ? null : plan.adjust;
   const aim: Aim | null = adjust === null ? null : adjust < 0 ? "lose" : adjust > 0 ? "gain" : "keep";
   const amount = Math.abs(adjust ?? 0);
+  // An amount set in Settings that isn't one of ours stays on offer.
+  const paces = [...new Set([...(aim === "gain" ? [250, 500] : [250, 500, 750]), ...(amount ? [amount] : [])])].sort((a, b) => a - b);
+  const difference = fuel.maintenance !== null && adjust !== null ? fuel.target - fuel.maintenance : (adjust ?? 0);
   const set = (patch: Partial<Nutrition>) => setPlan((p) => ({ ...p, ...patch }));
   const setAim = (to: Aim) => to !== aim && set({ adjust: { lose: -500, keep: 0, gain: 250 }[to] });
 
@@ -105,8 +106,6 @@ export default function Setup({ onClose }: { onClose: () => void }) {
         return { nutrition: { activity: plan.activity } };
       case "food":
         return { nutrition: { ...(adjust === null ? {} : { adjust }), macros: plan.macros, split: plan.split } };
-      case "privacy":
-        return { privacy };
       case "notify":
         return { notify, timezone };
       case "look":
@@ -118,7 +117,7 @@ export default function Setup({ onClose }: { onClose: () => void }) {
 
   const next = async (e: FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || arrived.current !== at) return;
     if (step.id === "done") return close();
     if (step.id === "you" && (heightError || bornError)) return setChecked(true);
     const patch = answers();
@@ -157,50 +156,49 @@ export default function Setup({ onClose }: { onClose: () => void }) {
 
   const first = me.name.split(" ")[0];
   const asking = at > 0 && step.id !== "done";
-  const shared = PRIVACY.filter((p) => privacy[p.key]);
   const told = NOTIFY.filter((n) => notify[n.key]);
 
   return (
     <div className={s.screen}>
       <header className={s.top}>
         <div className={s.topRow}>
-          <Logo compact={asking} />
-          {asking && (
-            <p className={s.count}>
-              <span className="num">{at}</span> of <span className="num">{QUESTIONS}</span>
-            </p>
-          )}
+          <Logo />
           {step.id !== "done" && (
             <Button variant="ghost" onClick={skip} disabled={busy} className={s.skip}>
               Skip setup
             </Button>
           )}
         </div>
-        {asking && (
-          <div className={s.bars} role="progressbar" aria-label="Setup" aria-valuemin={1} aria-valuemax={QUESTIONS} aria-valuenow={at} aria-valuetext={`Step ${at} of ${QUESTIONS}: ${step.title}`}>
+        <div className={s.progress} data-shown={at > 0}>
+          <div className={s.bars} role="progressbar" aria-label="Setup" aria-valuemin={0} aria-valuemax={QUESTIONS} aria-valuenow={Math.min(at, QUESTIONS)} aria-valuetext={asking ? `Step ${at} of ${QUESTIONS}: ${step.title}` : undefined}>
             {STEPS.slice(1, -1).map((x, i) => (
               <span key={x.id} data-on={i < at} />
             ))}
           </div>
-        )}
+          <p className={s.count}>
+            <span className="num">{Math.min(Math.max(at, 1), QUESTIONS)}</span> of <span className="num">{QUESTIONS}</span>
+          </p>
+        </div>
       </header>
 
       <form className={s.form} onSubmit={next} noValidate>
-        <main key={step.id} className={cx(s.page, step.id === "look" && s.wide)} data-way={back ? "back" : "forward"}>
-          <div className={s.head}>
-            <h1 ref={heading} tabIndex={-1} className={s.title}>
-              {step.id === "welcome" ? `Welcome, ${first}` : step.title}
-            </h1>
-            {step.intro && <p className={s.intro}>{step.intro}</p>}
-          </div>
+        <main className={s.main}>
+          <AnimatePresence mode="wait" initial={false} custom={move.way}>
+            <Page key={step.id} way={move.way} wide={step.id === "look"} onArrive={() => (arrived.current = at)}>
+              <div className={s.head}>
+                <h1 tabIndex={-1} className={s.title}>
+                  {step.id === "welcome" ? `Welcome, ${first}` : step.title}
+                </h1>
+                {step.intro && <p className={s.intro}>{step.intro}</p>}
+              </div>
 
           {step.id === "welcome" && (
             <>
-              <p className={s.lead}>Six quick questions set up your calories, your privacy and how the app looks. It takes about two minutes.</p>
+              <p className={s.lead}>Five quick questions set up your calories, your notifications and how the app looks. It takes about two minutes.</p>
               <ul className={s.points}>
                 <Point icon={Utensils} title="Daily calories that fit you" text="From your height, activity and goal." />
-                <Point icon={Eye} title="You choose what the group sees" text="Every number can be shared or hidden, except weigh-ins." />
-                <Point icon={Palette} title="A look you like" text="Seven themes and any color." />
+                <Point icon={Eye} title="Your group sees what you log" text="To hide your calories, steps or other numbers, go to Settings. Weigh-ins are always shared." />
+                <Point icon={Palette} title="A look you like" text="Seven backgrounds and any color." />
                 <Point icon={SlidersHorizontal} title="Nothing here is final" text="Every answer is in Settings, so skip now and change it whenever you want." />
               </ul>
               {PREVIEW && <p className={s.note}>You’re trying this as Sam, in a made-up group. What you pick stays in this browser.</p>}
@@ -254,30 +252,52 @@ export default function Setup({ onClose }: { onClose: () => void }) {
 
           {step.id === "food" && (
             <>
-              <OptionCards<Aim> label="Goal" value={aim} onChange={setAim} options={AIMS.filter((a) => a.value !== "lose" || fuel.canCut)} />
-              {!fuel.canCut && <p className={s.note}>For your age or weight, eating enough comes first, so losing isn’t offered here.</p>}
-              {aim && (
-                <div className={s.card}>
-                  {aim !== "keep" && (
-                    <div className={s.amount}>
-                      <span className={s.legend}>{aim === "lose" ? "Eat less each day by" : "Eat more each day by"}</span>
-                      <Stepper label={aim === "lose" ? "Daily deficit" : "Daily surplus"} value={amount} onChange={(n) => set({ adjust: aim === "lose" ? -n : n })} step={50} min={50} max={1000} unit="cal" />
-                      <span className={s.note}>{weeklyPounds(amount)}</span>
+              <div>
+                <OptionCards<Aim> label="Goal" value={aim} onChange={setAim} options={AIMS.filter((a) => a.value !== "lose" || fuel.canCut)} />
+                {!fuel.canCut && <p className={cx(s.note, s.below)}>For your age or weight, eating enough comes first, so losing isn’t offered here.</p>}
+                <Reveal open={aim === "lose" || aim === "gain"}>
+                  <div className={s.pace}>
+                    <h2 className={s.heading}>{aim === "gain" ? "How fast do you want to gain?" : "How fast do you want to lose?"}</h2>
+                    <div role="radiogroup" aria-label="Pace" className={s.tiles}>
+                      {paces.map((cal) => (
+                        <label key={cal} className={s.tile}>
+                          <input type="radio" name="setup-pace" className="sr-only" checked={cal === amount} onChange={() => set({ adjust: aim === "gain" ? cal : -cal })} />
+                          <strong>{weeklyPounds(cal).replace("about ", "")}</strong>
+                          <span>
+                            Eat {fmt(cal)} calories {aim === "gain" ? "more" : "less"} a day
+                          </span>
+                        </label>
+                      ))}
                     </div>
-                  )}
-                  {fuel.maintenance !== null ? (
-                    <p className={s.target} aria-live="polite">
-                      <strong className="num">{fmt(fuel.target)}</strong> cal a day
-                    </p>
-                  ) : (
-                    <p className={s.note}>{heightIn ? "Your daily number appears after your first weigh-in." : "Your daily number appears once you’ve added your height and a weigh-in."}</p>
-                  )}
-                  {fuel.floored && <p className={s.note}>Going lower isn’t sensible, so your target stops there.</p>}
-                </div>
-              )}
+                  </div>
+                </Reveal>
+                <Reveal open={aim !== null}>
+                  <section className={s.sum} aria-labelledby="setup-sum">
+                    <h2 id="setup-sum" className={s.heading}>
+                      What that means
+                    </h2>
+                    <dl>
+                      <div>
+                        <dt>Your body burns</dt>
+                        <dd>{fuel.maintenance !== null ? <>about <Ticker still value={fuel.maintenance} format={fmt} className="num" /> a day</> : "we’ll work it out"}</dd>
+                      </div>
+                      <div>
+                        <dt>You eat</dt>
+                        <dd>{difference === 0 ? "the same amount" : `${fmt(Math.abs(difference))} ${difference < 0 ? "less" : "more"} than that`}</dd>
+                      </div>
+                      <div className={s.total}>
+                        <dt>Your daily target</dt>
+                        <dd>{fuel.maintenance !== null ? <><Ticker still value={fuel.target} format={fmt} className="num" /> calories</> : "Not yet"}</dd>
+                      </div>
+                    </dl>
+                    {fuel.maintenance === null && <p className={s.note}>{heightIn ? "Log your weight after this and your target appears." : "Add your height and log your weight, and your target appears."}</p>}
+                    {fuel.floored && <p className={s.note}>Going lower than this isn’t sensible, so your target stops here.</p>}
+                  </section>
+                </Reveal>
+              </div>
               <div className={s.toggles}>
                 <Toggle checked={plan.macros} onChange={(macros) => set({ macros })} label="Track macros too" description="Protein, carbs and fat. Library foods fill them in for you." />
-                {plan.macros && (
+                <Reveal open={plan.macros}>
                   <div className={s.chips} role="group" aria-label="How to split your calories">
                     {(Object.keys(SPLITS) as Exclude<MacroSplit, "custom">[]).map((k) => (
                       <Chip key={k} selected={plan.split === k} onClick={() => set({ split: k })}>
@@ -285,18 +305,10 @@ export default function Setup({ onClose }: { onClose: () => void }) {
                       </Chip>
                     ))}
                   </div>
-                )}
+                </Reveal>
               </div>
               <p className={s.fine}>An estimate, not medical advice.</p>
             </>
-          )}
-
-          {step.id === "privacy" && (
-            <div className={s.toggles}>
-              {PRIVACY.map(({ key, label, icon, hint }) => (
-                <Toggle key={key} icon={icon} checked={privacy[key]} onChange={(v) => setPrivacy((p) => ({ ...p, [key]: v }))} label={`Share ${label.toLowerCase()}`} description={hint} />
-              ))}
-            </div>
           )}
 
           {step.id === "notify" && (
@@ -332,7 +344,7 @@ export default function Setup({ onClose }: { onClose: () => void }) {
                 </section>
                 <section aria-labelledby="setup-theme" className={s.group}>
                   <h2 id="setup-theme" className={s.heading}>
-                    Theme
+                    Background
                   </h2>
                   <ThemePicker />
                 </section>
@@ -345,9 +357,6 @@ export default function Setup({ onClose }: { onClose: () => void }) {
               <dl className={s.summary}>
                 <Row icon={Utensils} label="Calories">
                   {adjust === null ? "No goal yet" : fuel.maintenance !== null ? `${fmt(fuel.target)} a day` : heightIn ? "Ready after your first weigh-in" : "Ready once you add your height and a weigh-in"}
-                </Row>
-                <Row icon={Eye} label="The group sees">
-                  {shared.length ? listed(shared.map((p) => p.label)) : "Only that you logged, no numbers"}
                 </Row>
                 <Row icon={Bell} label="Notifications">
                   {told.length ? listed(told.map((n) => n.label)) : "All off"}
@@ -365,11 +374,13 @@ export default function Setup({ onClose }: { onClose: () => void }) {
               </p>
             </>
           )}
+            </Page>
+          </AnimatePresence>
         </main>
 
         <footer className={s.foot}>
           <div className={s.footInner}>
-            {asking && <p className={s.later}>You can change this later in Settings.</p>}
+            <p className={s.later}>{step.id === "done" ? "Change any of it in Settings, any time." : step.id === "welcome" ? "You can change everything later in Settings." : "You can change this later in Settings."}</p>
             <div className={s.actions}>
               {asking && (
                 <Button size="lg" icon={ChevronLeft} onClick={() => navigate(-1)} disabled={busy}>
@@ -393,7 +404,28 @@ export default function Setup({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** "Height, steps, sleep". */
+const leave: Variants = {
+  gone: (way: number) => ({ opacity: 0, x: way * -36, transition: { duration: 0.16, ease: "easeIn" } }),
+};
+
+/** One page of questions. The old one leaves first; then this one's parts slide in one after another (CSS). */
+function Page({ way, wide, onArrive, children }: { way: number; wide: boolean; onArrive: () => void; children: ReactNode }) {
+  const el = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    onArrive();
+    window.scrollTo(0, 0);
+    el.current?.querySelector("h1")?.focus({ preventScroll: true });
+    // Only on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <m.div ref={el} className={cx(s.page, wide && s.wide)} data-way={way < 0 ? "back" : "forward"} variants={leave} custom={way} exit="gone">
+      {children}
+    </m.div>
+  );
+}
+
+/** "Comments, reactions and waves". */
 const listed = (words: string[]) => words.map((w, i) => (i ? w.toLowerCase() : w)).join(", ");
 
 function Point({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {

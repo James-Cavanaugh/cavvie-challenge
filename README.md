@@ -42,7 +42,7 @@ It is designed for phones first and installs like an app.
 
 - **Logging:** workouts (strength, cardio and sports, with sets, reps, weight, distance and time),
   stretching sessions, weigh-ins, meals and daily calories. Every post can take a photo and be
-  backdated. Day stats (steps, sleep, water, rest days) go in from the Log hub or the calendar.
+  backdated. Day stats (steps, sleep, rest days) go in from the Log hub or the calendar.
 - **Library:** 826 exercises, 149 stretches, 12 stretch routines and 257 foods on 11 shelves,
   each exercise and stretch with how-to steps. Members can add their own exercises and stretches.
   Admins can edit or archive anything.
@@ -62,10 +62,10 @@ It is designed for phones first and installs like an app.
 - **Progress:** streaks (planned rest days keep them alive), heatmap, weight, lift and calorie
   charts, weekly and monthly reports, goals with check-ins, and 32 badges. Every new
   personal best gets its own celebration in the feed.
-- **Privacy:** members choose whether calories, steps, sleep, water, height and
+- **Privacy:** new members share everything with the group. In Settings they choose whether calories, steps, sleep, height and
   rest days are shown. The API enforces it everywhere: posts, goal numbers, reports, meal items.
   Weigh-ins are always shared. Ones logged as private before that changed stay hidden.
-- **Setup:** after sign-up, six short pages ask for height, birth year, sex, activity, eating goal, privacy,
+- **Setup:** after sign-up, five short pages ask for height, birth year, sex, activity, eating goal,
   notifications and the look of the app. It can be skipped, and Settings has every answer and a button to go through it again.
 - **Preview:** a button on the sign-in page opens the app as Sam, in a made-up group, without an
   account. Each visit starts with the same setup pages. It runs entirely in the browser and never calls the API. Changes are kept in that

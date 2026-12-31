@@ -97,7 +97,6 @@ def user_me(user: User) -> dict[str, Any]:
                 "steps": user.privacy_value("steps"),
                 "sleep": user.privacy_value("sleep"),
                 "restDays": user.privacy_value("rest_days"),
-                "water": user.privacy_value("water"),
             },
             "notify": {
                 "mentions": bool(user.notify_value("mentions")),
@@ -321,7 +320,6 @@ def metric_json(metric: DailyMetric, viewer: User, owner: User) -> dict[str, Any
         "day": metric.day.isoformat(),
         "steps": show("steps", metric.steps),
         "sleepHours": show("sleep", metric.sleep_hours),
-        "waterGlasses": show("water", metric.water_glasses),
         "restDay": bool(show("rest_days", metric.rest_day)),
     }
 

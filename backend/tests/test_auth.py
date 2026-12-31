@@ -196,6 +196,10 @@ def test_signup_is_rate_limited(api, invite):
     assert statuses[-1] == 429
 
 
+def test_new_members_share_everything(api, invite):
+    assert all(signup(api, invite).get_json()["user"]["privacy"].values())
+
+
 def test_new_members_get_the_setup_questions_once(api, invite):
     assert signup(api, invite).get_json()["user"]["setupDone"] is False
     assert api.patch("/api/me", json={"heightIn": 70, "nutrition": {"birthYear": 1990, "sex": "male"}}).get_json()["setupDone"] is False

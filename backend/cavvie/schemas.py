@@ -95,13 +95,19 @@ class PasswordChangeIn(Strict):
 # ---------- Profile ----------
 
 
+def without_retired(data: Any) -> Any:
+    """Drops numbers the app stopped tracking, so a tab still open on an older version can save the rest."""
+    return {k: v for k, v in data.items() if k not in ("water", "waterGlasses", "energy")} if isinstance(data, dict) else data
+
+
 class PrivacyIn(Strict):
+    _retired = model_validator(mode="before")(without_retired)
+
     calories: bool | None = None
     height: bool | None = None
     steps: bool | None = None
     sleep: bool | None = None
     rest_days: bool | None = Field(default=None, alias="restDays")
-    water: bool | None = None
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -420,10 +426,11 @@ class CheckinIn(Strict):
 
 
 class MetricIn(Strict):
+    _retired = model_validator(mode="before")(without_retired)
+
     day: date
     steps: int | None = Field(default=None, ge=0, le=200_000)
     sleepHours: float | None = Field(default=None, ge=0, le=24)
-    waterGlasses: int | None = Field(default=None, ge=0, le=50)
     restDay: bool | None = None
 
 

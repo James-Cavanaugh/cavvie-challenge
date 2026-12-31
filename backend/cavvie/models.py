@@ -50,14 +50,14 @@ def as_utc(value: datetime | None) -> datetime | None:
 GOAL_PRIVACY = {"steps": "steps", "sleep": "sleep"}
 
 DEFAULT_PRIVACY: dict[str, bool] = {
-    # True = visible to the group. Posts are always public; these hide numbers.
+    # True = visible to the group. New members share everything until they change it in Settings.
+    # Posts are always public; these hide numbers.
     # Weigh-ins are always shared; ones logged as private before that rule stay hidden (shareNumber).
-    "calories": False,
+    "calories": True,
     "height": True,
     "steps": True,
     "sleep": True,
     "rest_days": True,
-    "water": False,
 }
 
 DEFAULT_NOTIFY: dict[str, Any] = {
@@ -358,7 +358,7 @@ class GoalCheckin(db.Model):
 
 
 class DailyMetric(db.Model):
-    """Optional daily numbers: steps, sleep, water, rest day."""
+    """Optional daily numbers: steps, sleep, rest day."""
 
     __table_args__ = (UniqueConstraint("user_id", "day"),)
 
@@ -367,8 +367,9 @@ class DailyMetric(db.Model):
     day: Mapped[date] = mapped_column(Date)
     steps: Mapped[int | None] = mapped_column(Integer)
     sleep_hours: Mapped[float | None] = mapped_column(Float)
+    # Retired: no longer asked for or sent. Old answers are kept.
     water_glasses: Mapped[int | None] = mapped_column(Integer)
-    energy: Mapped[int | None] = mapped_column(Integer)  # retired: no longer asked for or sent, old answers are kept
+    energy: Mapped[int | None] = mapped_column(Integer)
     rest_day: Mapped[bool] = mapped_column(Boolean, default=False)
 
 

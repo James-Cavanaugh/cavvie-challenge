@@ -239,7 +239,7 @@ def put_metric():
     if row is None:
         row = DailyMetric(user_id=user.id, day=data.day)
         db.session.add(row)
-    for field, attr in (("steps", "steps"), ("sleepHours", "sleep_hours"), ("waterGlasses", "water_glasses")):
+    for field, attr in (("steps", "steps"), ("sleepHours", "sleep_hours")):
         if field in data.model_fields_set:
             setattr(row, attr, getattr(data, field))
     if data.restDay is not None:

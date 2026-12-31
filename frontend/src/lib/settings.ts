@@ -1,4 +1,4 @@
-import { BedDouble, CalendarOff, Droplets, Footprints, Ruler, Utensils, type LucideIcon } from "lucide-react";
+import { BedDouble, CalendarOff, Footprints, Ruler, Utensils, type LucideIcon } from "lucide-react";
 import type { NotifySettings, PrivacySettings } from "../data/types";
 
 /* The choices in Settings, shared with the setup questions so the two always say the same. */
@@ -9,7 +9,6 @@ export const PRIVACY: { key: keyof PrivacySettings; label: string; icon: LucideI
   { key: "steps", label: "Steps", icon: Footprints, hint: "Daily steps you log on the calendar." },
   { key: "sleep", label: "Sleep", icon: BedDouble, hint: "Hours you log on the calendar." },
   { key: "restDays", label: "Rest days", icon: CalendarOff, hint: "Marked on your calendar and streak." },
-  { key: "water", label: "Water", icon: Droplets, hint: "Glasses per day." },
 ];
 
 export const NOTIFY: { key: Exclude<keyof NotifySettings, "reminderHour">; label: string; hint: string }[] = [

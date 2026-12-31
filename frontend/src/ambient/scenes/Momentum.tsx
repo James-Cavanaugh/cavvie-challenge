@@ -32,16 +32,22 @@ export default function Momentum({ animate, cursor, speed }: MomentumProps) {
       y.set(0);
       return;
     }
-    const move = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
-      x.set((e.clientX / window.innerWidth) * 2 - 1);
-      y.set((e.clientY / window.innerHeight) * 2 - 1);
+    const lean = (at: { clientX: number; clientY: number }) => {
+      x.set((at.clientX / window.innerWidth) * 2 - 1);
+      y.set((at.clientY / window.innerHeight) * 2 - 1);
     };
+    const move = (e: PointerEvent) => e.pointerType !== "touch" && lean(e);
+    // Pointer events stop as soon as a finger starts to scroll.
+    const touch = (e: TouchEvent) => e.touches[0] && lean(e.touches[0]);
     const surge = () => void kick.start({ x: [0, 46, 0], transition: { duration: 1.1, ease: [0.22, 1, 0.36, 1] } });
-    if (cursor) window.addEventListener("pointermove", move, { passive: true });
+    if (cursor) {
+      window.addEventListener("pointermove", move, { passive: true });
+      window.addEventListener("touchmove", touch, { passive: true });
+    }
     window.addEventListener("cavvie:pulse", surge);
     return () => {
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("touchmove", touch);
       window.removeEventListener("cavvie:pulse", surge);
     };
   }, [animate, cursor, x, y, kick]);

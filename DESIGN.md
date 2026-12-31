@@ -335,6 +335,7 @@ The only "card" in the system, and it never contains another card.
 ### Setup questions
 Code: `screens/setup/`. Shown after sign-up, at each visit to the preview, and from Settings.
 - One question per page: header with a segmented Volt progress bar and "Skip setup" on every page, footer with Back and Continue and the line "You can change this later in Settings."
+- The old page slides out, then the parts of the next one slide in one after another, the way you are going. Header and footer stay put.
 - Each page saves on Continue. Pages are history entries, so the browser's Back works and a reload stays put.
 - Pick-one answers are full-width rows with a tick; the chosen one gets a Volt outline on Volt Surface.
 - The last question changes the real theme and palette live, beside a sample post. The closing page sums up the answers and says where Settings is.

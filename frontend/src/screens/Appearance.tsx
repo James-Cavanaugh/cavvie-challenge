@@ -30,7 +30,7 @@ export default function Appearance() {
           <div className={s.card}>
             <Slider label="Strength" value={look.intensity} max={100} disabled={still} onChange={(intensity) => setAppearance({ intensity })} />
             <Slider label="Speed" value={look.speed} max={200} disabled={still || reduced} onChange={(speed) => setAppearance({ speed })} />
-            <Toggle icon={MousePointer2} label="Follow the cursor" description="The background leans toward your mouse." checked={look.cursor} disabled={still || reduced} onChange={(cursor) => setAppearance({ cursor })} />
+            <Toggle icon={MousePointer2} label="React to mouse and finger" description="The background moves where you point or touch." checked={look.cursor} disabled={still || reduced} onChange={(cursor) => setAppearance({ cursor })} />
           </div>
         </Group>
 

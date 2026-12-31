@@ -50,7 +50,7 @@ await step("opens as Sam without an account", async () => {
   await page.getByRole("link", { name: /Preview the app/ }).click();
   const title = page.locator("main h1");
   await title.waitFor();
-  for (const [i, button] of ["Get started", "Continue", "Continue", "Continue", "Continue", "Continue", "Finish", "Open the app"].entries()) {
+  for (const [i, button] of ["Get started", "Continue", "Continue", "Continue", "Continue", "Finish", "Open the app"].entries()) {
     if (i === 0) await page.getByRole("heading", { name: "Welcome, Sam" }).waitFor();
     const now = await title.innerText();
     for (const w of [1280, 390, 320]) {
