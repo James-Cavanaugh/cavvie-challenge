@@ -24,8 +24,12 @@ Secrets are never in the file. They are stored in Railway:
 Each start runs `flask db upgrade` and the library seed before gunicorn. Railway wipes the app's own disk on every
 deploy, so photos and backups go to the bucket.
 
-**The first account** becomes the admin. Sign-up always needs an invite code, so make one with
-`railway ssh --service web -- flask create-invite` and use it at `/join`.
+**The first account** becomes the admin. Sign-up always needs an invite code, so make one and use it at `/join`:
+
+```bash
+railway ssh keys add                                  # once per computer
+railway ssh --service web -- flask create-invite
+```
 
 **Reminders:** add a second cron service on the same image, every hour (`0 * * * *`), with
 the command `flask send-reminders`. It creates each member's evening "nothing logged yet"

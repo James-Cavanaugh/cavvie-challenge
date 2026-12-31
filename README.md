@@ -20,7 +20,7 @@ Most fitness apps are built for strangers and leaderboards. This one is for the 
 invite-only group that logs workouts, stretches, weigh-ins and meals, plans the week together, and notices when
 someone goes quiet. It encourages people and never shames anyone for a missed day.
 
-**Try it without an account:** the Preview button on the sign-in page opens the whole app with a made-up group.
+**[Try it without an account](https://cavvie-challenge.up.railway.app/preview):** the Preview button on the sign-in page opens the whole app with a made-up group.
 It runs entirely in your browser, and nothing you do there is sent anywhere.
 
 ## A look around
