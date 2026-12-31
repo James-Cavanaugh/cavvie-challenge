@@ -126,6 +126,17 @@ textarea::placeholder {
   opacity: 1;
 }
 
+/* A short text link that is easy to hit with a thumb: the space around it counts too. */
+.reach {
+  position: relative;
+}
+
+.reach::after {
+  content: "";
+  position: absolute;
+  inset: -10px -6px;
+}
+
 /* Numbers that are compared use the numeric face with tabular figures. */
 .num {
   font-family: var(--font-num);

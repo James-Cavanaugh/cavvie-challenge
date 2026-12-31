@@ -63,6 +63,16 @@
   gap: 2px;
 }
 
+@media (max-width: 374px) {
+  .stats > div {
+    flex: auto;
+  }
+
+  .stats > div + div {
+    padding-left: var(--space-3) !important;
+  }
+}
+
 .stats > div + div {
   padding-left: var(--space-4);
   border-left: 1px solid var(--line);

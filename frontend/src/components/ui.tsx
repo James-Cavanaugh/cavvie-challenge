@@ -6,6 +6,7 @@ import type { PostKind, User } from "../data/types";
 import { CATEGORY } from "../lib/categories";
 import { cx } from "../lib/util";
 import { spring } from "../motion/tokens";
+import { SlidingInput } from "./SlidingInput";
 import s from "./ui.module.css";
 
 /* ---------- Buttons ---------- */
@@ -154,13 +155,20 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
 export function Field({ label, hint, error, suffix, className, id, ...rest }: FieldProps) {
   const autoId = useId();
   const fieldId = id ?? autoId;
+  const box = { id: fieldId, className: s.input, autoComplete: "off", "aria-invalid": Boolean(error), "aria-describedby": hint || error ? `${fieldId}-hint` : undefined, ...rest };
+  const picker = rest.type === "date" || rest.type === "time";
   return (
     <div className={cx(s.field, className)}>
       <label htmlFor={fieldId} className={s.label}>
         {label}
       </label>
       <div className={cx(s.inputWrap, error && s.inputError)}>
-        <input id={fieldId} className={s.input} autoComplete="off" aria-invalid={Boolean(error)} aria-describedby={hint || error ? `${fieldId}-hint` : undefined} {...rest} />
+        {typeof rest.value === "string" && !rest.inputMode && (!rest.type || rest.type === "text") ? <SlidingInput {...box} value={rest.value} /> : <input {...box} />}
+        {picker && !rest.value && (
+          <span className={s.unset} aria-hidden>
+            Tap to set
+          </span>
+        )}
         {suffix && <span className={s.suffix}>{suffix}</span>}
       </div>
       {(hint || error) && (
@@ -243,13 +251,15 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 99999, decim
   return (
     <div className={cx(s.stepper, size === "xl" && s.stepperXl)}>
       <IconButton icon={Minus} label={`Decrease ${label}`} variant="secondary" onClick={() => onChange(clamp(value - step))} disabled={value <= min} />
-      <div className={s.stepperValue}>
+      <div className={s.stepperValue} style={{ ["--len" as string]: Math.max(3, shown.length) }}>
         <label htmlFor={id} className="sr-only">
           {label}
         </label>
+        <span className={cx(s.stepperSizer, "num")} data-value={shown || "0"}>
         <input
           id={id}
-          className={cx(s.stepperInput, "num")}
+          size={1}
+          className={s.stepperInput}
           inputMode={decimals ? "decimal" : "numeric"}
           value={shown}
           onChange={(e) => {
@@ -260,8 +270,8 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 99999, decim
           }}
           onFocus={(e) => e.target.select()}
           onBlur={() => setText(null)}
-          style={{ width: `${Math.max(1, shown.length) + 0.25}ch` }}
         />
+        </span>
         {unit && <span className={s.stepperUnit}>{unit}</span>}
       </div>
       <IconButton icon={Plus} label={`Increase ${label}`} variant="secondary" onClick={() => onChange(clamp(value + step))} disabled={value >= max} />

@@ -103,9 +103,6 @@
 .meta {
   font-size: var(--text-sm);
   color: var(--ink-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .libIcon {

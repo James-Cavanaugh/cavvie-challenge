@@ -294,7 +294,7 @@ await step("photo upload shows progress", sam, async () => {
   await sam.locator("input[type=file]").last().setInputFiles({ name: "p.png", mimeType: "image/png", buffer: png });
   await sam.getByRole("progressbar", { name: "Photo upload" }).waitFor({ timeout: 3000 });
   await sam.screenshot({ path: `${OUT}/upload.png` });
-  await sam.getByAltText("Your photo for this post").waitFor();
+  await sam.getByRole("button", { name: /^Your photo for this post/ }).waitFor();
 });
 
 console.log(problems.length ? `\n${problems.length} problem(s):\n${[...new Set(problems)].join("\n")}` : `\nNo problems (${ENGINE}).`);

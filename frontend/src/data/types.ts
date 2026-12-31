@@ -295,6 +295,8 @@ export interface Post {
   title: string;
   caption?: string | null;
   photo?: string | null; // "art:<key>" for bundled illustrations, else /api/media/<key>
+  /** Width and height in pixels, when known. */
+  photoSize?: [number, number] | null;
   photoKey?: string | null;
   routineId?: string | null;
   data: PostData;

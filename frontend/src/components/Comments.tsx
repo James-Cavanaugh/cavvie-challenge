@@ -50,7 +50,7 @@ export function Comments({ post, inputId, latest }: { post: Post; inputId: strin
                   <Avatar user={u} size={36} link />
                   <div className={s.commentBody}>
                     <p className={s.commentMeta}>
-                      <Link to={`/u/${u.handle}`} className={s.commentName}>
+                      <Link to={`/u/${u.handle}`} className={`reach ${s.commentName}`}>
                         {u.name}
                       </Link>
                       <span className="muted">{relativeTime(c.createdAt)}</span>

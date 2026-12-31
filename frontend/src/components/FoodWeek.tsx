@@ -28,7 +28,7 @@ export function FoodWeek() {
         <PrivateNote />
       </div>
       {!target || !data ? null : logged.length === 0 ? (
-        <EmptyState icon={Salad} title="No macros yet" action={<Link to="/log/meal">Log a meal</Link>}>
+        <EmptyState icon={Salad} title="No macros yet" action={<Link to="/log/meal" className="reach">Log a meal</Link>}>
           Pick foods from the library and their protein, carbs and fat fill in on their own.
         </EmptyState>
       ) : (

@@ -12,6 +12,7 @@ import { PostCard } from "../components/PostCard";
 import { Heatmap } from "../components/Heatmap";
 import { AchievementGrid, GoalList } from "../components/Goals";
 import { Sheet } from "../components/Sheet";
+import { AvatarCropper } from "../components/Photo";
 import { RoutineEditor, SavedMealEditor } from "../components/LibraryEditors";
 import { useToast } from "../components/Toast";
 import { Avatar, Button, EmptyState, Field, IconButton, Segmented, TextArea } from "../components/ui";
@@ -328,8 +329,10 @@ function EditProfile({ open, onClose }: { open: boolean; onClose: () => void }) 
   const fileRef = useRef<HTMLInputElement>(null);
   const preview = avatar ? avatar.url : (pub?.avatar ?? null);
 
-  const pick = async (file?: File) => {
-    if (!file) return;
+  const [cropping, setCropping] = useState<File | null>(null);
+
+  const upload = async (file: File) => {
+    setCropping(null);
     setBusy(true);
     try {
       const up = await uploadPhoto(file, 640);
@@ -383,7 +386,13 @@ function EditProfile({ open, onClose }: { open: boolean; onClose: () => void }) 
       <div className={s.form}>
         <div className={s.avatarEdit}>
           <Avatar user={{ name: name || me.name, hue: me.hue, handle: me.handle, avatar: preview }} size={72} />
-          <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
+          <input ref={fileRef} type="file" accept="image/*" hidden
+            onChange={(e) => {
+              setCropping(e.target.files?.[0] ?? null);
+              e.target.value = ""; // so the same photo can be picked again
+            }}
+          />
+          <AvatarCropper file={cropping} onCancel={() => setCropping(null)} onDone={upload} />
           <Button icon={Camera} onClick={() => fileRef.current?.click()} disabled={busy}>
             {preview ? "Change photo" : "Add a photo"}
           </Button>

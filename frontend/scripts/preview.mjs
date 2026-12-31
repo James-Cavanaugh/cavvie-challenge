@@ -109,7 +109,7 @@ await step("log a weight with a photo", async () => {
   await go("/log/weight");
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
   await page.locator("input[type=file]").last().setInputFiles({ name: "p.png", mimeType: "image/png", buffer: png });
-  await page.getByAltText("Your photo for this post").waitFor();
+  await page.getByRole("button", { name: /^Your photo for this post/ }).waitFor();
   await page.getByRole("combobox").fill("Preview weigh-in");
   await page.getByRole("button", { name: /^(Post|Log|Save|Share)/ }).last().click();
   await page.getByText("Preview weigh-in").first().waitFor();

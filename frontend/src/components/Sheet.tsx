@@ -51,8 +51,10 @@ export function Sheet({ open, onClose, title, children, footer, size = "auto" }:
       ref={ref}
       className={cx(s.sheet, size === "tall" && s.tall, closing && s.closing)}
       aria-label={view.title}
-      onClose={() => open && onClose()}
+      // React passes these up from a sheet or file picker inside this one: only our own count.
+      onClose={(e) => e.target === e.currentTarget && open && onClose()}
       onCancel={(e) => {
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
         onClose();
       }}

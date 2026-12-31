@@ -287,3 +287,12 @@ def test_appearance_is_saved_validated_and_private(sam, rosa):
         assert sam.patch("/api/me", json={"appearance": {**look, **bad}}).status_code == 422
     assert sam.get("/api/me").get_json()["appearance"] == look
     assert all("appearance" not in u for u in rosa.get("/api/bootstrap").get_json()["users"])
+
+
+def test_feed_knows_the_shape_of_a_photo(sam):
+    """The page can leave room for it before it loads."""
+    up = sam.post("/api/uploads", data={"file": (io.BytesIO(_jpeg_with_gps()), "photo.jpg")}, content_type="multipart/form-data").get_json()
+    post = sam.post("/api/posts", json={"title": "W", "photoKey": up["key"], "data": {"type": "weight", "value": 200}}).get_json()["post"]
+    assert post["photoSize"] == [800, 600]
+    feed = sam.get("/api/posts").get_json()["items"]
+    assert next(p for p in feed if p["id"] == post["id"])["photoSize"] == [800, 600]

@@ -11,7 +11,7 @@ import { useToast } from "./Toast";
 import { Avatar, Button, CategoryBadge, IconButton } from "./ui";
 import { Sheet } from "./Sheet";
 import { MentionText } from "./Mentions";
-import { PostPhoto } from "./Art";
+import { PhotoFrame } from "./Photo";
 import { PostArt } from "../art/PostArt";
 import { bestSet, describeSet, mealCalories, pace, stretchTotalSec, topSet, workoutTotals } from "../lib/stats";
 import { cx, fmt, formatDuration, formatSeconds, plural, relativeTime } from "../lib/util";
@@ -98,7 +98,7 @@ export function PostCard({ post, detail, fresh }: PostCardProps) {
       <header className={s.header}>
         <Avatar user={author} size={40} link />
         <div className={s.headerText}>
-          <Link to={`/u/${author.handle}`} className={s.author}>
+          <Link to={`/u/${author.handle}`} className={`reach ${s.author}`}>
             {author.name}
           </Link>
           <p className={s.meta}>
@@ -111,9 +111,7 @@ export function PostCard({ post, detail, fresh }: PostCardProps) {
       </header>
 
       {post.photo && (
-        <div className={s.photo}>
-          <PostPhoto src={post.photo} alt={`Photo from ${author.name.split(" ")[0]}’s ${post.title.toLowerCase()}`} />
-        </div>
+        <PhotoFrame className={s.photo} src={post.photo} size={post.photoSize} alt={`Photo from ${author.name.split(" ")[0]}’s ${post.title.toLowerCase()}`} />
       )}
 
       <div className={s.hero}>

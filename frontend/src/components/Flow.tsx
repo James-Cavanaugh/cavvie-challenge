@@ -7,6 +7,8 @@ import { morph } from "../motion/morph";
 import type { Category } from "../data/types";
 import { CATEGORY } from "../lib/categories";
 import { MentionInput } from "./Mentions";
+import { PhotoFrame } from "./Photo";
+import { isCropped } from "../lib/photo";
 import { useToast } from "./Toast";
 import { DAY, cx, isoDate, relativeTime, startOfDay } from "../lib/util";
 import { errorMessage, uploadPhoto } from "../lib/api";
@@ -163,6 +165,7 @@ export function PhotoPicker({ value, onChange, prompt = "Add a photo" }: { value
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [size, setSize] = useState<[number, number] | null>(null);
 
   // Uploads right away: the server strips location data and stores a WebP copy.
   const onFile = async (file?: File) => {
@@ -183,10 +186,24 @@ export function PhotoPicker({ value, onChange, prompt = "Add a photo" }: { value
 
   if (value) {
     return (
-      <div className={s.photoPreview}>
-        <img src={value} alt="Your photo for this post" width={1080} height={810} />
-        <IconButton icon={X} label="Remove photo" variant="secondary" className={s.photoRemove} onClick={() => onChange(null)} />
-      </div>
+      <figure className={s.photoPreview}>
+        <PhotoFrame className={s.photoFrame} src={value} alt="Your photo for this post" onSize={setSize} />
+        <IconButton
+          icon={X}
+          label="Remove photo"
+          variant="secondary"
+          className={s.photoRemove}
+          onClick={() => {
+            setSize(null);
+            onChange(null);
+          }}
+        />
+        {size && (
+          <figcaption className={s.photoNote}>
+            {isCropped(...size) ? "This is how the feed shows it. The edges are cut, but a tap shows the whole photo." : "The feed shows the whole photo."}
+          </figcaption>
+        )}
+      </figure>
     );
   }
 

@@ -84,8 +84,14 @@
   padding: 0 var(--space-2);
 }
 
+.summary > div {
+  display: grid;
+  align-content: end;
+}
+
 .summary dt {
   font-size: var(--text-xs);
+  line-height: 1.3;
   color: var(--ink-muted);
 }
 
@@ -94,6 +100,24 @@
   font-size: var(--text-headline);
   font-weight: 600;
   line-height: 1.2;
+}
+
+.summary dd {
+  white-space: nowrap;
+}
+
+@media (max-width: 374px) {
+  .summary {
+    padding: 0;
+  }
+
+  .summary dd {
+    font-size: var(--text-lg);
+  }
+
+  .of {
+    font-size: var(--text-xs);
+  }
 }
 
 .of {

@@ -1,0 +1,152 @@
+/* ---------- In the feed and the photo picker ---------- */
+
+.frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--surface-raised);
+}
+
+.frame img,
+.frame svg,
+.frame > div {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* On a big screen a tall photo would fill the window, so it stops growing and keeps its shape. */
+@media (min-width: 768px) {
+  .frame {
+    max-height: 600px;
+  }
+
+  .whole img {
+    object-fit: contain;
+  }
+}
+
+.frame:focus-visible {
+  outline-offset: -3px;
+}
+
+.frame .expand {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: oklch(0.15 0 0 / 0.72);
+  color: oklch(1 0 0);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.expand svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- The whole photo ---------- */
+
+.viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: oklch(0.08 0 0);
+  cursor: zoom-out;
+}
+
+.viewer[open] {
+  display: grid;
+  place-items: center;
+  animation: fade-in var(--dur-base) var(--ease-out);
+}
+
+.viewer img {
+  max-width: 100vw;
+  max-height: 100dvh;
+  object-fit: contain;
+  cursor: default;
+  touch-action: pinch-zoom;
+}
+
+.close {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--space-3));
+  right: var(--space-3);
+}
+
+/* ---------- Positioning a profile photo ---------- */
+
+.cropper {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+  padding-bottom: var(--space-4);
+}
+
+.stage {
+  position: relative;
+  width: min(100%, 320px, 48dvh);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.stage img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* Everything outside the circle is dimmed: it won't be in the picture. */
+.circle {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 200px oklch(0.1 0 0 / 0.68),
+    inset 0 0 0 2px oklch(1 0 0 / 0.9);
+  pointer-events: none;
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(100%, 320px);
+  min-height: var(--tap);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.zoom input {
+  flex: 1;
+  height: var(--tap);
+}
+
+.hint {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  text-align: center;
+  text-wrap: balance;
+}

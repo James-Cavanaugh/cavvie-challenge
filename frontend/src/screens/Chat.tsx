@@ -406,7 +406,9 @@ function Message({ msg, runStart, arriving, flash, onReply, onJump }: MessagePro
       <div className={s.bubbleCol}>
         {runStart && !mine && (
           <p className={s.sender}>
-            <Link to={`/u/${u.handle}`}>{u.name.split(" ")[0]}</Link>
+            <Link to={`/u/${u.handle}`} className="reach">
+              {u.name.split(" ")[0]}
+            </Link>
             <time className={s.time}>{clock(msg.createdAt)}</time>
           </p>
         )}

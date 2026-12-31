@@ -38,7 +38,9 @@ def load_post(post_id: int) -> Post:
 def serialize(posts: list[Post]) -> list[dict]:
     viewer = me()
     authors = users_map()
-    return [post_json(p, viewer, authors) for p in posts]
+    keys = [p.photo_key for p in posts if p.photo_key]
+    sizes = {key: [w, h] for key, w, h in db.session.execute(select(Upload.key, Upload.width, Upload.height).where(Upload.key.in_(keys)))} if keys else {}
+    return [{**post_json(p, viewer, authors), "photoSize": sizes.get(p.photo_key)} for p in posts]
 
 
 def _occurred(value: datetime | None) -> datetime:

@@ -335,6 +335,12 @@
   text-overflow: ellipsis;
 }
 
+@media (max-width: 374px) {
+  .title {
+    font-size: 1.375rem;
+  }
+}
+
 .subtitle {
   font-size: var(--text-sm);
   color: var(--ink-muted);

@@ -5,11 +5,12 @@
 }
 
 .field {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px;
-  min-height: 40px;
-  padding: 0 var(--space-2);
+  gap: 0 4px;
+  min-height: 52px;
+  padding: 6px var(--space-3);
   border-radius: var(--radius-xs);
   background: var(--surface-raised);
   font-size: var(--text-sm);
@@ -21,19 +22,19 @@
 }
 
 .field span:first-child {
-  flex: 1;
-  min-width: 0;
+  grid-column: 1 / -1;
 }
 
 .field input {
-  width: 3.4ch;
+  width: 100%;
+  min-width: 0;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--ink);
   font-size: var(--text-body);
   font-weight: 600;
-  text-align: right;
+  text-align: left;
   outline: 0;
 }
 

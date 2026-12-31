@@ -40,6 +40,8 @@
 }
 
 .name {
+  padding-block: 5px;
+  margin-block: -5px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

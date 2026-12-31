@@ -254,6 +254,18 @@
   gap: 6px;
 }
 
+/* Four choices on a small phone. */
+@media (max-width: 359px) {
+  .segmented {
+    grid-auto-columns: auto;
+  }
+
+  .segment {
+    min-width: 36px;
+    padding: 0 var(--space-2);
+  }
+}
+
 .segmentedLg .segment {
   height: 48px;
   font-size: var(--text-body);
@@ -321,6 +333,25 @@
   font-size: var(--text-sm);
 }
 
+/* iPhones show an empty date or time box as blank. Other browsers show their own placeholder. */
+.unset {
+  display: none;
+}
+
+@supports (-webkit-touch-callout: none) {
+  .inputWrap {
+    position: relative;
+  }
+
+  .unset {
+    position: absolute;
+    left: var(--space-3);
+    display: block;
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+}
+
 .hint {
   font-size: var(--text-sm);
   color: var(--ink-muted);
@@ -348,16 +379,34 @@
   min-width: 0;
 }
 
-.stepperInput {
+/* An invisible copy of the number sets the width, so the box always fits exactly what's in it. */
+.stepperSizer {
+  display: inline-grid;
+  font-size: var(--text-stat);
+  font-weight: 600;
+}
+
+.stepperSizer::after {
+  content: attr(data-value);
+  grid-area: 1 / 1;
   min-width: 1.25ch;
-  max-width: 7ch;
+  padding: 0 0.12em;
+  visibility: hidden;
+  white-space: pre;
+}
+
+.stepperInput {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
   padding: 0;
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
   text-align: center;
-  font-size: var(--text-stat);
-  font-weight: 600;
+  font: inherit;
+  font-variant-numeric: inherit;
+  letter-spacing: inherit;
   outline: 0;
   transition: border-color var(--dur-fast) var(--ease-out);
 }
@@ -372,9 +421,10 @@
   font-weight: 600;
 }
 
-.stepperXl .stepperInput {
+.stepperXl .stepperSizer {
   font-family: var(--font-display);
-  font-size: clamp(3.5rem, 18vw, 5rem);
+  /* Longer numbers get smaller figures, so five digits still fit between the buttons on a small phone. */
+  font-size: min(clamp(3.5rem, 18vw, 5rem), calc((100vw - 215px) / (var(--len) * 0.5)));
   font-weight: 700;
   line-height: 1.05;
 }

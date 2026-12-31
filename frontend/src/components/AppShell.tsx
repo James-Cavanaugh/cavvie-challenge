@@ -6,6 +6,7 @@ import { useStore } from "../state/store";
 import { celebrate } from "../motion/Celebration";
 import { ScreenBoundary } from "./ScreenBoundary";
 import { Avatar, Button, IconButton } from "./ui";
+import { SlidingText } from "./SlidingInput";
 import { PREVIEW, storageKey } from "../preview/mode";
 import { groupTitle, unseenMilestones } from "../lib/group";
 import { IN_LAB } from "../theme/lab";
@@ -269,7 +270,9 @@ export function TopBar({ title, back, onBack, actions, leading, subtitle, mark }
         {back ? <IconButton icon={ChevronLeft} label="Back" onClick={goBack} size={26} className={s.back} /> : leading}
         {mark}
         <div className={s.titleWrap}>
-          <h1 className={s.title}>{title}</h1>
+          <h1 className={s.title}>
+            <SlidingText>{title}</SlidingText>
+          </h1>
           {subtitle && <p className={s.subtitle}>{subtitle}</p>}
         </div>
         {actions && <div className={s.topActions}>{actions}</div>}

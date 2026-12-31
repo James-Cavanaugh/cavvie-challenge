@@ -83,7 +83,7 @@ export function DayPanel({ day, today, cell, plans, metric, mine, group, loading
             <p className={s.none}>{loading && !cell ? "Loading…" : nothing}</p>
           )}
           {mine && day <= today && (
-            <Link to={day === today ? "/log" : `/log?day=${day}`} className={s.logLink}>
+            <Link to={day === today ? "/log" : `/log?day=${day}`} className={`reach ${s.logLink}`}>
               {posts.length ? "Log something else" : "Log something for this day"}
             </Link>
           )}

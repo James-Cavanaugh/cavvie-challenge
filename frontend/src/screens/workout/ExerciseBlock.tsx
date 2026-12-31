@@ -5,6 +5,7 @@ import { MUSCLES } from "../../data/library";
 import { BodyTile } from "../../components/BodyMap";
 import { Sheet } from "../../components/Sheet";
 import { Button, IconButton } from "../../components/ui";
+import { SlidingInput } from "../../components/SlidingInput";
 import { cx, uid } from "../../lib/util";
 import s from "./Workout.module.css";
 
@@ -126,7 +127,8 @@ export function ExerciseBlock({ entry, exercise, previous, onChange, onRemove, o
         <IconButton icon={Ellipsis} label={`Options for ${exercise.name}`} onClick={() => setMenu(true)} />
       </header>
 
-      <input
+      <SlidingInput
+        wrapClassName={s.noteWrap}
         className={s.note}
         placeholder="Add a note…"
         aria-label={`Note for ${exercise.name}`}

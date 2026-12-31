@@ -10,6 +10,7 @@ import { EditGate } from "../../components/EditGate";
 import { useDraft } from "../../state/useDraft";
 import { useToast } from "../../components/Toast";
 import { Sheet } from "../../components/Sheet";
+import { SlidingInput } from "../../components/SlidingInput";
 import { CaptionField, FlowSection, FlowShell, PhotoPicker, WhenPicker } from "../../components/Flow";
 import { Button, Chip, ChipRow, Field, IconButton, Segmented, Toggle } from "../../components/ui";
 import { MacroBars, MacroFields, macroLine, sumMacros, withMacros } from "../../components/Macros";
@@ -182,7 +183,8 @@ function MealFlow({ edit }: { edit: Post | null }) {
                 }}
               >
                 <div className={s.foodRow}>
-                  <input
+                  <SlidingInput
+                    wrapClassName={s.foodNameWrap}
                     className={s.foodName}
                     value={item.name}
                     placeholder="Food name…"
@@ -314,7 +316,7 @@ function FoodLibrary({ open, onClose, onAdd }: { open: boolean; onClose: () => v
               setQ(e.target.value);
               setLimit(FOOD_PAGE);
             }}
-            placeholder={`Search saved meals and ${COMMON_FOODS.length} foods…`}
+            placeholder={`Search meals and ${COMMON_FOODS.length} foods…`}
             aria-label="Search food library"
           />
         </div>

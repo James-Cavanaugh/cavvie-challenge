@@ -69,6 +69,7 @@
 }
 
 .sharedNote {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -288,7 +289,10 @@
 }
 
 .foodCal input {
-  width: 4.5ch;
+  /* Four figures and the cursor. Phone browsers add padding of their own unless it's set. */
+  box-sizing: content-box;
+  width: 5ch;
+  padding: 0 2px;
   border: 0;
   background: transparent;
   text-align: right;
@@ -296,6 +300,35 @@
   font-weight: 600;
   color: var(--ink);
   outline: 0;
+}
+
+/* On phones the name gets its own line, so it and the calories both have room. */
+@media (max-width: 480px) {
+  .foodRow {
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    padding-block: var(--space-1) var(--space-3);
+  }
+
+  .foodNameWrap {
+    order: -2;
+    flex: 1 0 calc(100% - 60px);
+  }
+
+  .foodRow > button {
+    order: -1;
+  }
+
+  .foodCal {
+    height: 44px;
+    padding: 0 var(--space-3);
+  }
+
+  .foodCal input {
+    width: 6ch;
+    height: 100%;
+    text-align: left;
+  }
 }
 
 /* ---------- Library sheet ---------- */
@@ -379,9 +412,6 @@
 .libMeta {
   font-size: var(--text-sm);
   color: var(--ink-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .libCal {
