@@ -264,6 +264,10 @@ export interface MilestoneData {
   headline: string;
   detail: string;
   metric?: string;
+  /** Badges on this post, oldest first: ones earned minutes apart share a post. */
+  badges?: { name: string; description: string }[];
+  /** How many of the last badges arrived with the latest change. */
+  added?: number;
 }
 
 export type PostData =

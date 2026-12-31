@@ -3,7 +3,8 @@
  * backend/cavvie/progress.py, over the in-browser tables. __tests__/preview.test.ts
  * compares both on the same data, so a rule changed there and not here fails.
  */
-import type { Category, Dashboard, FoodDay, Fuel, GroupKind, GroupProgress, LiftPoint, Report, SetEntry, UpcomingPlan } from "../data/types";
+import type { Category, Dashboard, FoodDay, Fuel, GroupKind, GroupProgress, LiftPoint, MilestoneData, Report, SetEntry, UpcomingPlan } from "../data/types";
+import { badgeSummary } from "../lib/badges";
 import { DEFAULT_NUTRITION, fuelFor } from "../lib/nutrition";
 import { isoDate } from "../lib/util";
 import { addDays, dayOf, weekdayOf, type GoalRow, type PlanRow, type PostRow, type PreviewDb, type PrivacyKey, type UserRow } from "./db";
@@ -227,36 +228,53 @@ export function metBadges(db: PreviewDb, userId: string, posts = userPosts(db, u
 
 const amount = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(v) ? 0 : 1, maximumFractionDigits: Number.isInteger(v) ? 0 : 1 });
 
-/** Awards badges and celebrates goals after something changed. Returns the milestone posts it made. */
+const BADGE_STACK_MS = 5 * 60_000;
+
+/** Awards badges and celebrates goals after something changed. Returns the milestone posts it made or added to. */
 export function evaluate(db: PreviewDb, user: UserRow, tell: (note: { kind: string; text: string; postId?: string; dedupe?: string }) => boolean, newPost?: PostRow): PostRow[] {
   const made: PostRow[] = [];
-  const milestone = (variant: "achievement" | "pr" | "goal", headline: string, detail: string, metric?: string) => {
+  const milestone = (variant: "achievement" | "pr" | "goal", headline: string, detail: string, extra: Partial<MilestoneData> = {}) => {
     const at = Date.now();
     const post: PostRow = {
       id: db.newId(), userId: user.id, kind: "milestone", title: headline, caption: "", photoKey: null, routineId: null, at, postedAt: at, editedAt: null,
-      data: { type: "milestone", variant, headline, detail, ...(metric ? { metric } : {}) },
+      data: { type: "milestone", variant, headline, detail, ...extra },
     };
     made.push(db.put("posts", post));
     return post;
   };
   const has = (key: string) => Boolean(db.get("earned", `${user.id}:${key}`));
   const award = (key: string) => db.put("earned", { id: `${user.id}:${key}`, userId: user.id, key, day: today() });
-  const badge = (key: string) => {
-    if (has(key)) return;
-    award(key);
-    const meta = db.achievements.find((a) => a.id === key)!;
-    tell({ kind: "achievement", text: `You earned “${meta.name}”`, postId: milestone("achievement", meta.name, meta.description).id });
+  // Badges earned minutes apart share one post, like on the server.
+  const badge = (...keys: string[]) => {
+    const news = keys.filter((key) => !has(key));
+    if (!news.length) return;
+    news.forEach(award);
+    const added = news.map((key) => {
+      const { name, description } = db.achievements.find((a) => a.id === key)!;
+      return { name, description };
+    });
+    const open = db.all("posts")
+      .filter((p) => p.userId === user.id && p.at >= Date.now() - BADGE_STACK_MS && p.data.type === "milestone" && p.data.variant === "achievement" && p.data.badges)
+      .sort((x, y) => y.at - x.at)[0];
+    let postId: string;
+    if (open?.data.type === "milestone") {
+      const badges = [...open.data.badges!, ...added];
+      const i = made.findIndex((p) => p.id === open.id);
+      const { headline, detail } = badgeSummary(badges);
+      const data = { ...open.data, headline, detail, badges, added: added.length + (i >= 0 ? open.data.added ?? 0 : 0) };
+      const post = db.put("posts", { ...open, title: headline, at: Date.now(), data });
+      if (i >= 0) made[i] = post;
+      else made.push(post);
+      postId = post.id;
+    } else {
+      const { headline, detail } = badgeSummary(added);
+      postId = milestone("achievement", headline, detail, { badges: added, added: added.length }).id;
+    }
+    tell({ kind: "achievement", text: added.length === 1 ? `You earned “${added[0].name}”` : `You earned ${added.length} badges: ${badgeSummary(added).detail}`, postId });
   };
 
   const posts = userPosts(db, user.id);
-  const fresh = metBadges(db, user.id, posts).filter((key) => !has(key));
-  if (fresh.length <= 2) fresh.forEach(badge);
-  else {
-    fresh.forEach(award);
-    const names = fresh.map((key) => db.achievements.find((a) => a.id === key)!.name);
-    const detail = names.slice(0, 4).join(", ") + (names.length > 4 ? ` and ${names.length - 4} more` : "");
-    tell({ kind: "achievement", text: `You earned ${names.length} badges: ${detail}`, postId: milestone("achievement", `Earned ${names.length} badges`, detail).id });
-  }
+  badge(...metBadges(db, user.id, posts));
 
   if (newPost?.kind === "workout") {
     const records = personalBests(posts).filter((r) => r.post.id === newPost.id);
@@ -275,7 +293,7 @@ export function evaluate(db: PreviewDb, user: UserRow, tell: (note: { kind: stri
     if (!tell({ kind: "goal", text: `You reached “${goal.title}”`, dedupe: goalKey(goal, progress) }) && goal.kind !== "target") continue;
     if (goal.isPublic) {
       const detail = goal.kind === "target" ? `Target: ${amount(goal.target)} ${goal.unit}` : `${amount(progress.current)} ${goal.unit} ${progress.periodLabel}`;
-      milestone("goal", goal.title, detail.trim(), goal.metric);
+      milestone("goal", goal.title, detail.trim(), { metric: goal.metric });
     }
     badge("goal-getter");
   }

@@ -23,6 +23,32 @@ import { macroLine, sumMacros } from "./Macros";
 import { BodyMap } from "./BodyMap";
 import s from "./PostCard.module.css";
 
+/** Several badges on one card: their names, and what each was for on request. */
+function BadgeStack({ badges, names, open: always }: { badges: { name: string; description: string }[]; names: string; open?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const shown = always || open;
+  return (
+    <>
+      {shown ? (
+        <ul className={s.badges}>
+          {badges.map((b) => (
+            <li key={b.name}>
+              <strong>{b.name}</strong> {b.description}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={s.milestoneDetail}>{names}</p>
+      )}
+      {!always && (
+        <button type="button" className={`reach ${s.badgesToggle}`} aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? "Show less" : "See what they’re for"}
+        </button>
+      )}
+    </>
+  );
+}
+
 interface PostCardProps {
   post: Post;
   detail?: boolean;
@@ -56,10 +82,12 @@ export function PostCard({ post, detail, fresh }: PostCardProps) {
   const mark = detail ? { "data-post-open": post.id } : { "data-post": post.id };
 
   if (post.data.type === "milestone") {
+    const badges = post.data.badges ?? [];
+    const stacked = badges.length > 1;
     return (
       <article ref={ref} {...mark} className={cx(s.post, s.milestone, fresh && s.fresh)} aria-labelledby={`${post.id}-title`}>
         <div className={s.milestoneMain}>
-          <span className={s.medal} aria-hidden>
+          <span className={cx(s.medal, stacked && s.medalStack)} aria-hidden>
             {post.data.variant === "streak" ? <Flame size={34} /> : post.data.variant === "goal" ? <Target size={34} /> : post.data.variant === "pr" ? <Trophy size={34} /> : post.data.variant === "announcement" ? <Megaphone size={34} /> : <Award size={34} />}
           </span>
           <div className={s.milestoneText}>
@@ -73,7 +101,7 @@ export function PostCard({ post, detail, fresh }: PostCardProps) {
                   streak: "is on a streak",
                   pr: "set a personal best",
                   announcement: "posted an announcement",
-                  achievement: "earned an achievement",
+                  achievement: stacked ? "is on a roll" : "earned an achievement",
                 }[post.data.variant]
               }
               <span className={s.dot} aria-hidden>
@@ -84,7 +112,7 @@ export function PostCard({ post, detail, fresh }: PostCardProps) {
             <h3 id={`${post.id}-title`} className={s.milestoneHeadline}>
               {detail ? post.data.headline : <PostLink post={post}>{post.data.headline}</PostLink>}
             </h3>
-            <p className={s.milestoneDetail}>{post.data.detail}</p>
+            {stacked ? <BadgeStack badges={badges} names={post.data.detail} open={detail} /> : <p className={s.milestoneDetail}>{post.data.detail}</p>}
           </div>
           <Avatar user={author} size={36} link />
         </div>

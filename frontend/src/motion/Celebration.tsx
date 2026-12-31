@@ -3,6 +3,7 @@ import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { Award, Flame, Target, Trophy, Users, type LucideIcon } from "lucide-react";
 import type { Post } from "../data/types";
+import { badgeSummary } from "../lib/badges";
 import { getAppearance, isMotionReduced } from "../theme/appearance";
 import { pulseAmbient } from "../ambient/engine";
 import { spring } from "./tokens";
@@ -26,9 +27,12 @@ export function celebrate(...moments: Moment[]) {
 /** The person's own milestones, as returned by the server. */
 export function celebratePosts(posts: Post[]) {
   celebrate(
-    ...posts.flatMap((p): Moment[] =>
-      p.data.type === "milestone" && p.data.variant !== "announcement" ? [{ icon: p.data.variant, title: p.data.headline, detail: p.data.detail }] : [],
-    ),
+    ...posts.flatMap(({ data: d }): Moment[] => {
+      if (d.type !== "milestone" || d.variant === "announcement") return [];
+      // A badge added to an earlier post: celebrate the new one, not the whole stack again.
+      const news = d.badges && d.added && d.added < d.badges.length ? badgeSummary(d.badges.slice(-d.added)) : d;
+      return [{ icon: d.variant, title: news.headline, detail: news.detail }];
+    }),
   );
 }
 

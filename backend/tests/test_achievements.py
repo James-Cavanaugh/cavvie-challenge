@@ -1,5 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
+from cavvie.extensions import db
+from cavvie.models import Post, utcnow
 from cavvie.progress import ACHIEVEMENTS
 
 
@@ -13,6 +15,10 @@ def lift(client, weight, *, days_ago=0, key="bench"):
 
 def badges(client):
     return {e["achievementId"] for e in client.get("/api/me/achievements").get_json()["earned"]} if client.get("/api/me/achievements").status_code == 200 else None
+
+
+def badge_names(celebrations):
+    return [b["name"] for c in celebrations for b in c["data"].get("badges", [])]
 
 
 def test_catalogue_leans_on_consistency():
@@ -34,11 +40,47 @@ def test_every_personal_best_is_celebrated(sam):
 
 def test_first_workout_and_three_day_streak(sam):
     first = lift(sam, 100, days_ago=2)
-    names = {c["data"]["headline"] for c in first["celebrations"]}
-    assert {"First step", "First rep"} <= names
+    assert {"First step", "First rep"} <= set(badge_names(first["celebrations"]))
     lift(sam, 100, days_ago=1)
     third = lift(sam, 100)
-    assert any(c["data"]["headline"] == "Three in a row" for c in third["celebrations"])
+    assert "Three in a row" in badge_names(third["celebrations"])
+
+
+def test_badges_minutes_apart_share_a_post(app, sam, rosa):
+    def feed(client):
+        return [p for p in client.get("/api/posts?type=milestone").get_json()["items"] if p["data"]["variant"] == "achievement"]
+
+    first = next(c for c in lift(sam, 100)["celebrations"] if c["data"]["variant"] == "achievement")
+    before = len(first["data"]["badges"])
+    assert rosa.put(f"/api/posts/{first['id']}/reaction", json={"emoji": "🔥"}).status_code == 200
+    stretch = {"title": "Stretch", "data": {"type": "stretch", "stretches": [{"stretchId": "pigeon", "holdSec": 30, "rounds": 1}]}}
+    second = next(c for c in sam.post("/api/posts", json=stretch).get_json()["celebrations"] if c["data"]["variant"] == "achievement")
+    assert second["id"] == first["id"]
+    assert len(second["data"]["badges"]) == before + 1 and second["data"]["added"] == 1
+    assert second["title"] == f"Earned {before + 1} badges"
+    assert second["reactions"] == {"🔥": [second["reactions"]["🔥"][0]]}  # cheers stay on it
+    # Someone else's badges get their own post.
+    lift(rosa, 50)
+    assert len(feed(sam)) == 2
+
+    # Later than five minutes: a new post.
+    with app.app_context():
+        post = db.session.get(Post, int(first["id"]))
+        post.occurred_at = utcnow() - timedelta(minutes=6)
+        db.session.commit()
+    meal = {"title": "Lunch", "data": {"type": "meal", "mealType": "lunch", "items": [{"name": "Apple", "calories": 95}]}}
+    third = next(c for c in sam.post("/api/posts", json=meal).get_json()["celebrations"] if c["data"]["variant"] == "achievement")
+    assert third["id"] != first["id"]
+    assert len(feed(sam)) == 3
+
+
+def test_goal_badge_joins_the_recent_post(sam):
+    lift(sam, 100)
+    goal = {"title": "Lift once", "kind": "recurring", "metric": "workouts", "targetValue": 1, "period": "week", "isPublic": True}
+    res = sam.post("/api/goals", json=goal)
+    assert res.status_code == 201, res.get_json()
+    stack = [c for c in res.get_json()["celebrations"] if c["data"]["variant"] == "achievement"]
+    assert len(stack) == 1 and stack[0]["data"]["added"] == 1 and len(stack[0]["data"]["badges"]) > 1
 
 
 def test_many_badges_at_once_make_one_post(sam):
@@ -49,7 +91,7 @@ def test_many_badges_at_once_make_one_post(sam):
     sam.post("/api/posts", json={"title": "Lunch", "occurredAt": when, "data": {"type": "meal", "mealType": "lunch", "items": [{"name": "Apple", "calories": 95}]}})
     res = lift(sam, 100)
     headlines = [c["data"]["headline"] for c in res["celebrations"] if c["data"]["variant"] == "achievement"]
-    assert len(headlines) <= 2  # first rep + all-rounder, not a wall of posts
+    assert len(headlines) == 1  # first rep + all-rounder, not a wall of posts
 
 
 def test_planned_rest_day_keeps_the_streak(sam):

@@ -12,7 +12,7 @@ from ..progress import evaluate, goal_progress, today_for
 from ..schemas import CheckinIn, GoalIn, GoalPatchIn
 from ..serializers import goal_json
 from . import body, bp, me
-from .posts import serialize
+from .posts import load_post, serialize
 
 
 def _own_goal(goal_id: int) -> Goal:
@@ -24,7 +24,7 @@ def _own_goal(goal_id: int) -> Goal:
 
 def _respond(goal: Goal, celebrations: list[Post], status: int = 200):
     user = me()
-    payload = {"goal": goal_json(goal, goal_progress(goal, user)), "celebrations": serialize(celebrations)}
+    payload = {"goal": goal_json(goal, goal_progress(goal, user)), "celebrations": serialize([load_post(c.id) for c in celebrations])}
     for item in payload["celebrations"]:
         push("post:new", item)
     return payload, status

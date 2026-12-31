@@ -33,7 +33,7 @@ def test_unknown_exercise_is_rejected(sam):
 
 def test_first_post_earns_achievement_and_celebration(sam):
     response = sam.post("/api/posts", json=WORKOUT).get_json()
-    titles = [c["title"] for c in response["celebrations"]]
+    titles = [b["name"] for c in response["celebrations"] for b in c["data"].get("badges", [])]
     assert "First step" in titles
 
 

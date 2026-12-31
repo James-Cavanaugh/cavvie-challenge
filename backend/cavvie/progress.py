@@ -340,24 +340,60 @@ def _milestone(user: User, variant: str, headline: str, detail: str, **extra: An
     return post
 
 
-def _award(user: User, key: str, earned: set[str], celebrations: list[Post], *, quiet: bool = False) -> None:
-    """Record a badge. quiet: no feed post or notification of its own (a summary covers it)."""
+# Badges earned this close together share one feed post, so an easy first day doesn't flood the feed.
+BADGE_STACK_WINDOW = timedelta(minutes=5)
+
+
+def _badge_summary(badges: list[dict[str, str]]) -> tuple[str, str]:
+    """Headline and detail for a post about these badges."""
+    if len(badges) == 1:
+        return badges[0]["name"], badges[0]["description"]
+    names = [b["name"] for b in badges]
+    return f"Earned {len(names)} badges", ", ".join(names[:4]) + (f" and {len(names) - 4} more" if len(names) > 4 else "")
+
+
+def _open_badge_post(user: User) -> Post | None:
+    """The member's badge post that is still recent enough to take more badges."""
+    recent = db.session.scalars(
+        select(Post)
+        .where(Post.user_id == user.id, Post.kind == "milestone", Post.occurred_at >= utcnow() - BADGE_STACK_WINDOW)
+        .order_by(Post.occurred_at.desc(), Post.id.desc())
+    )
+    return next((p for p in recent if p.data.get("variant") == "achievement" and p.data.get("badges")), None)
+
+
+def _award(user: User, keys: list[str], earned: set[str], celebrations: list[Post]) -> None:
+    """Record badges and put them in the feed, on the member's last badge post if that is minutes old."""
     from .notify import notify
 
-    if key in earned:
+    keys = [key for key in keys if key not in earned]
+    if not keys:
         return
-    earned.add(key)
-    db.session.add(EarnedAchievement(user_id=user.id, key=key))
-    if quiet:
-        return
-    meta = ACHIEVEMENT_BY_ID[key]
-    post = _milestone(user, "achievement", meta["name"], meta["description"])
-    celebrations.append(post)
-    notify(user, "achievement", post_id=post.id, text=f"You earned “{meta['name']}”")
+    earned.update(keys)
+    db.session.add_all([EarnedAchievement(user_id=user.id, key=key) for key in keys])
+    new = [{"name": ACHIEVEMENT_BY_ID[key]["name"], "description": ACHIEVEMENT_BY_ID[key]["description"]} for key in keys]
+    post = _open_badge_post(user)
+    if post is None:
+        headline, detail = _badge_summary(new)
+        post = _milestone(user, "achievement", headline, detail, badges=new, added=len(new))
+    else:
+        badges = [*post.data["badges"], *new]
+        headline, detail = _badge_summary(badges)
+        # `added`: how many of the last ones are news, for the pop-up the member sees.
+        added = len(new) + (post.data["added"] if post in celebrations else 0)
+        post.title = headline
+        post.data = {**post.data, "headline": headline, "detail": detail, "badges": badges, "added": added}
+        post.search_text = " ".join(f"{b['name']} {b['description']}" for b in badges).lower()[:4000]
+        post.occurred_at = utcnow()  # back to the top of the feed, and the window starts again
+        db.session.flush()
+    if post not in celebrations:
+        celebrations.append(post)
+    text = f"You earned “{new[0]['name']}”" if len(new) == 1 else "You earned {} badges: {}".format(len(new), _badge_summary(new)[1])
+    notify(user, "achievement", post_id=post.id, text=text)
 
 
 def evaluate(user: User, *, new_post: Post | None = None) -> list[Post]:
-    """Award achievements and celebrate goals. Returns the milestone posts it created.
+    """Award achievements and celebrate goals. Returns the milestone posts it created or added to.
 
     The caller commits.
     """
@@ -430,20 +466,8 @@ def evaluate(user: User, *, new_post: Post | None = None) -> list[Post]:
     plans_made = db.session.scalar(select(func.count(CalendarPlan.id)).where(CalendarPlan.user_id == user.id)) or 0
     rules += [("cheerleader", reactions_given >= 50), ("good-company", comments_left >= 25), ("planner", plans_made >= 5)]
 
-    fresh_badges = [key for key, met in rules if met and key not in earned]
-    if len(fresh_badges) <= 2:
-        for key in fresh_badges:
-            _award(user, key, earned, celebrations)
-    else:
-        # Several at once (new badges added to the app, or a big backfilled log):
-        # one celebration instead of a wall of them.
-        for key in fresh_badges:
-            _award(user, key, earned, celebrations, quiet=True)
-        names = [ACHIEVEMENT_BY_ID[k]["name"] for k in fresh_badges]
-        detail = ", ".join(names[:4]) + (f" and {len(names) - 4} more" if len(names) > 4 else "")
-        post = _milestone(user, "achievement", f"Earned {len(names)} badges", detail)
-        celebrations.append(post)
-        notify(user, "achievement", post_id=post.id, text=f"You earned {len(names)} badges: {detail}")
+    fresh_badges = [key for key, met in rules if met]
+    _award(user, fresh_badges, earned, celebrations)
 
     # Every new personal best gets its own celebration in the feed, not only the first.
     if new_post is not None and new_post.kind == "workout":
@@ -481,10 +505,10 @@ def evaluate(user: User, *, new_post: Post | None = None) -> list[Post]:
             celebrations.append(post)
             if note is not None:
                 note.post_id = post.id
-        _award(user, "goal-getter", earned, celebrations)
+        _award(user, ["goal-getter"], earned, celebrations)
     reached = db.session.scalar(select(func.count(Notification.id)).where(Notification.user_id == user.id, Notification.kind == "goal")) or 0
     if reached >= 5:
-        _award(user, "goal-5", earned, celebrations)
+        _award(user, ["goal-5"], earned, celebrations)
     return celebrations
 
 
