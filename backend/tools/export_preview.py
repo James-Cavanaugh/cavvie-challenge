@@ -147,7 +147,7 @@ def export() -> None:
                 "id": u.id, "handle": u.username, "name": u.display_name, "relation": u.relation, "bio": u.bio, "focus": u.focus,
                 "hue": u.hue, "joined": as_utc(u.created_at).date().isoformat(), "isAdmin": u.is_admin, "heightIn": u.height_in, "phone": u.phone,
                 "calorieTarget": u.calorie_target, "nutrition": u.nutrition, "training": u.training,
-                "privacy": {k: u.privacy_value(k) for k in ("calories", "height", "steps", "sleep", "rest_days", "water", "energy")},
+                "privacy": {k: u.privacy_value(k) for k in ("calories", "height", "steps", "sleep", "rest_days", "water")},
             }
             for u in users
         ],
@@ -173,7 +173,7 @@ def export() -> None:
         ],
         "checkins": [[c.goal_id, ago(c.day)] for c in rows(GoalCheckin)],
         "metrics": [
-            {"userId": m.user_id, "ago": ago(m.day), "steps": m.steps, "sleepHours": m.sleep_hours, "waterGlasses": m.water_glasses, "energy": m.energy, "restDay": m.rest_day}
+            {"userId": m.user_id, "ago": ago(m.day), "steps": m.steps, "sleepHours": m.sleep_hours, "waterGlasses": m.water_glasses, "restDay": m.rest_day}
             for m in rows(DailyMetric)
         ],
         "plans": [

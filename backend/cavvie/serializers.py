@@ -98,7 +98,6 @@ def user_me(user: User) -> dict[str, Any]:
                 "sleep": user.privacy_value("sleep"),
                 "restDays": user.privacy_value("rest_days"),
                 "water": user.privacy_value("water"),
-                "energy": user.privacy_value("energy"),
             },
             "notify": {
                 "mentions": bool(user.notify_value("mentions")),
@@ -114,6 +113,7 @@ def user_me(user: User) -> dict[str, Any]:
             "timezone": user.timezone,
             "appearance": user.appearance,
             "mustChangePassword": user.must_change_password,
+            "setupDone": user.setup_done,
         }
     )
     return out
@@ -322,7 +322,6 @@ def metric_json(metric: DailyMetric, viewer: User, owner: User) -> dict[str, Any
         "steps": show("steps", metric.steps),
         "sleepHours": show("sleep", metric.sleep_hours),
         "waterGlasses": show("water", metric.water_glasses),
-        "energy": show("energy", metric.energy),
         "restDay": bool(show("rest_days", metric.rest_day)),
     }
 

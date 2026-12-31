@@ -59,6 +59,8 @@ def test_metrics_privacy(sam, rosa):
     sam.patch("/api/me", json={"privacy": {"sleep": False}})
     seen = rosa.get("/api/users/sam/metrics").get_json()["items"][0]
     assert seen["steps"] == 9000 and seen["sleepHours"] is None
+    assert "energy" not in seen
+    assert sam.put("/api/metrics", json={"day": today, "energy": 3}).status_code == 422
 
 
 def test_calendar_expands_weekly_plans(sam):

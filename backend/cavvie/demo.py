@@ -279,6 +279,7 @@ def seed_demo(password: str | None = None) -> dict[str, Any]:
             height_in=raw.get("heightIn"),
             phone=f"+1312555{100 + i:04d}",  # 555-01xx: reserved for fiction
             timezone=TIMEZONE,
+            setup_done=True,
             nutrition=NUTRITION.get(raw["handle"]),
             calorie_target={"jess": 1900, "marcus": 3000}.get(raw["handle"], 2100),
             privacy={k: v == "public" for k, v in raw["privacy"].items() if k != "weight"}

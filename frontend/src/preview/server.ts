@@ -10,7 +10,7 @@ import { ApiError } from "../lib/api";
 import { DEFAULT_NUTRITION, DEFAULT_TRAINING } from "../lib/nutrition";
 import { timeOfDay } from "../lib/util";
 import { addDays, dayOf, PreviewDb, type GoalRow, type MessageRow, type NoteRow, type PlanRow, type PostRow, type PrivacyKey, type RoutineRow, type Seed, type UserRow } from "./db";
-import { addPhotoUrl, photoUrl, previewEvents } from "./mode";
+import { addPhotoUrl, photoUrl, previewEvents, previewSetupDue, setPreviewSetupDue } from "./mode";
 import { bringGuests, calendarDays, copyOf, copyWeek, releaseGuests, skip, splitFrom, splitOff } from "./planning";
 import { dashboard, evaluate, foodDays, fuel, goalKey, goalProgress, GOAL_PRIVACY, groupProgress, memberSummary, metBadges, planOccurs, restDays, upcoming, userPosts } from "./rules";
 import type { SavedStore } from "./storage";
@@ -108,7 +108,7 @@ export class PreviewServer {
     const calories = fuel(this.db, u);
     return {
       ...this.userJson(u), privacy: { ...privacy, restDays: restDaysShared }, notify: u.notify, calorieTarget: calories.target, fuel: calories,
-      nutrition: { ...DEFAULT_NUTRITION, ...u.nutrition }, training: { ...DEFAULT_TRAINING, ...u.training }, timezone: u.timezone, appearance: u.appearance, mustChangePassword: false,
+      nutrition: { ...DEFAULT_NUTRITION, ...u.nutrition }, training: { ...DEFAULT_TRAINING, ...u.training }, timezone: u.timezone, appearance: u.appearance, mustChangePassword: false, setupDone: !previewSetupDue(),
     };
   }
 
@@ -379,6 +379,7 @@ export class PreviewServer {
       if (b.training) u.training = { ...u.training, ...b.training };
       if (b.notify) u.notify = { ...u.notify, ...b.notify };
       if (b.appearance) u.appearance = b.appearance;
+      if (b.setupDone != null) setPreviewSetupDue(!b.setupDone);
       db.put("users", u);
       if (oldAvatar !== u.avatarKey) this.dropPhoto(oldAvatar);
       return this.meJson();
@@ -425,8 +426,8 @@ export class PreviewServer {
     on("PUT", "/metrics", ({ body: b }) => {
       if (b.day > addDays(today(), 1)) fail(422, "That day hasn't happened yet.");
       const id = `${ME}:${b.day}`;
-      const row = { ...(db.get("metrics", id) ?? { id, userId: ME, day: b.day as string, steps: null, sleepHours: null, waterGlasses: null, energy: null, restDay: false }) };
-      for (const key of ["steps", "sleepHours", "waterGlasses", "energy"] as const) if (key in b) row[key] = b[key];
+      const row = { ...(db.get("metrics", id) ?? { id, userId: ME, day: b.day as string, steps: null, sleepHours: null, waterGlasses: null, restDay: false }) };
+      for (const key of ["steps", "sleepHours", "waterGlasses"] as const) if (key in b) row[key] = b[key];
       if (b.restDay != null) row.restDay = b.restDay;
       db.put("metrics", row);
       for (const post of this.evaluate()) send("post:new", post);
@@ -783,9 +784,9 @@ export class PreviewServer {
     return this.db.all(table).filter((r) => r.userId === ME || r.shared);
   }
 
-  private metricJson(m: { day: string; steps: number | null; sleepHours: number | null; waterGlasses: number | null; energy: number | null; restDay: boolean }, owner: UserRow) {
+  private metricJson(m: { day: string; steps: number | null; sleepHours: number | null; waterGlasses: number | null; restDay: boolean }, owner: UserRow) {
     const show = <T,>(key: PrivacyKey, value: T) => (owner.id === ME || owner.privacy[key] ? value : null);
-    return { day: m.day, steps: show("steps", m.steps), sleepHours: show("sleep", m.sleepHours), waterGlasses: show("water", m.waterGlasses), energy: show("energy", m.energy), restDay: Boolean(show("rest_days", m.restDay)) };
+    return { day: m.day, steps: show("steps", m.steps), sleepHours: show("sleep", m.sleepHours), waterGlasses: show("water", m.waterGlasses), restDay: Boolean(show("rest_days", m.restDay)) };
   }
 
   private mostUsed<T>(kind: "workout" | "meal", posts: number, limit: number, pick: (d: PostData) => [string, T][]): T[] {

@@ -68,6 +68,16 @@ export function macroTargets(target: number, plan: Pick<Nutrition, "split" | "gr
   return { protein, carbs, fat };
 }
 
+/** Inches from what was typed as feet and inches. Null when it isn't a height. */
+export function heightFrom(feet: string, inches: string): number | null {
+  const ft = parseInt(feet, 10);
+  const inch = parseInt(inches || "0", 10);
+  return ft >= 3 && ft <= 8 && inch >= 0 && inch < 12 ? ft * 12 + inch : null;
+}
+
+/** A birth year someone in the group could have. */
+export const plausibleBirthYear = (year: number, now = new Date().getFullYear()) => year >= now - 110 && year <= now - 5;
+
 /** Calories in these grams, or null when none are filled in. */
 export function caloriesFrom(m: { protein?: number | null; carbs?: number | null; fat?: number | null }): number | null {
   if (m.protein == null && m.carbs == null && m.fat == null) return null;

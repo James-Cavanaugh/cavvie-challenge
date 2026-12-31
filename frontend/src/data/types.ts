@@ -100,7 +100,6 @@ export interface PrivacySettings {
   sleep: boolean;
   restDays: boolean;
   water: boolean;
-  energy: boolean;
 }
 
 export interface NotifySettings {
@@ -176,6 +175,8 @@ export interface Me extends Omit<User, "privacy"> {
   /** Saved look, validated by theme/appearance.ts before use. */
   appearance?: unknown;
   mustChangePassword: boolean;
+  /** False until they finish or skip the setup questions. */
+  setupDone: boolean;
 }
 
 export type SetKind = "normal" | "warmup";
@@ -454,7 +455,6 @@ export interface DailyMetric {
   steps: number | null;
   sleepHours: number | null;
   waterGlasses: number | null;
-  energy: number | null;
   restDay: boolean;
 }
 

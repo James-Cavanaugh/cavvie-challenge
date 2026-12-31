@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { Bell, BellRing, Droplets, Eye, Footprints, KeyRound, LogOut, Palette, Ruler, ShieldCheck, Utensils, Zap, BedDouble, CalendarOff } from "lucide-react";
+import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { Bell, KeyRound, ListChecks, LogOut, Palette, ShieldCheck } from "lucide-react";
 import { useNavigate } from "react-router";
 import type { NotifySettings, PrivacySettings } from "../data/types";
 import { useStore } from "../state/store";
 import { useAuth } from "../state/auth";
-import { api, errorMessage } from "../lib/api";
+import { errorMessage } from "../lib/api";
+import { HOURS, NOTIFY, PRIVACY, timeZones } from "../lib/settings";
 import { PREVIEW } from "../preview/mode";
 import { StartOver } from "../preview/PreviewBar";
-import { deviceState, needsInstallFirst, turnOff, turnOn, type DeviceState, type PushStatus } from "../lib/push";
 import { TopBar } from "../components/AppShell";
 import { CaloriePlan, MacroSettings } from "../components/CaloriePlan";
+import { DevicePush } from "../components/DevicePush";
 import { RestTimerSettings } from "../components/RestTimerSettings";
 import { Sheet } from "../components/Sheet";
 import { useToast } from "../components/Toast";
@@ -17,29 +18,6 @@ import { Button, Field, Select, Toggle } from "../components/ui";
 import { VISUAL_THEMES, useAppearance } from "../theme/appearance";
 import { cx } from "../lib/util";
 import s from "./Settings.module.css";
-
-const PRIVACY: { key: keyof PrivacySettings; label: string; icon: typeof Eye; hint: string }[] = [
-  { key: "calories", label: "Calorie totals", icon: Utensils, hint: "Daily totals against your target." },
-  { key: "height", label: "Height", icon: Ruler, hint: "Shown on your profile." },
-  { key: "steps", label: "Steps", icon: Footprints, hint: "Daily steps you log on the calendar." },
-  { key: "sleep", label: "Sleep", icon: BedDouble, hint: "Hours you log on the calendar." },
-  { key: "restDays", label: "Rest days", icon: CalendarOff, hint: "Marked on your calendar and streak." },
-  { key: "water", label: "Water", icon: Droplets, hint: "Glasses per day." },
-  { key: "energy", label: "Energy", icon: Zap, hint: "Your 1–5 daily energy check." },
-];
-
-const NOTIFY: { key: Exclude<keyof NotifySettings, "reminderHour">; label: string; hint: string }[] = [
-  { key: "mentions", label: "@mentions", hint: "Someone tags you in a post, comment or chat." },
-  { key: "comments", label: "Comments", hint: "Someone comments on your post." },
-  { key: "reactions", label: "Reactions and waves", hint: "Someone cheers your post, or says hello after a few quiet days." },
-  { key: "reminders", label: "Daily reminder", hint: "A nudge if you haven’t logged anything by the hour below, plus your planned workouts." },
-];
-
-function hourLabel(h: number) {
-  const d = new Date();
-  d.setHours(h, 0, 0, 0);
-  return d.toLocaleTimeString(undefined, { hour: "numeric" });
-}
 
 function Section({ id, title, intro, children }: { id: string; title: string; intro?: ReactNode; children: ReactNode }) {
   return (
@@ -65,14 +43,7 @@ export default function Settings() {
   const [notify, setNotify] = useState<NotifySettings>(me.notify);
   const [timezone, setTimezone] = useState(me.timezone);
   const [passwordOpen, setPasswordOpen] = useState(false);
-  const zones = useMemo(() => {
-    try {
-      const list = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.("timeZone") ?? [];
-      return list.includes(me.timezone) ? list : [me.timezone, ...list];
-    } catch {
-      return [me.timezone];
-    }
-  }, [me.timezone]);
+  const zones = useMemo(() => timeZones(me.timezone), [me.timezone]);
   const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   const save = (patch: Record<string, unknown>, rollback: () => void, message?: string) =>
@@ -115,7 +86,7 @@ export default function Settings() {
                 label="Remind me at"
                 value={String(notify.reminderHour)}
                 onChange={(e) => setNot({ reminderHour: Number(e.target.value) })}
-                options={Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: hourLabel(h) }))}
+                options={HOURS}
               />
             </div>
           )}
@@ -140,7 +111,7 @@ export default function Settings() {
                 setTimezone(e.target.value);
                 save({ timezone: e.target.value }, () => setTimezone(prev), "Time zone saved");
               }}
-              options={zones.map((z) => ({ value: z, label: z.replaceAll("_", " ") }))}
+              options={zones}
               hint="Streaks, “today” and reminders follow this."
             />
             {browserZone && browserZone !== timezone && (
@@ -171,6 +142,9 @@ export default function Settings() {
 
         <Section id="account" title="Account" intro={PREVIEW ? "You’re looking around as Sam. There’s no account behind this." : <>Signed in as <strong>@{me.handle}</strong>.</>}>
           <div className={s.actions}>
+            <Button icon={ListChecks} onClick={() => save({ setupDone: false }, () => undefined)}>
+              Go through setup again
+            </Button>
             {PREVIEW && <StartOver />}
             {!PREVIEW && (
               <Button icon={KeyRound} onClick={() => setPasswordOpen(true)}>
@@ -238,65 +212,5 @@ function PasswordSheet({ open, onClose }: { open: boolean; onClose: () => void }
         </Button>
       </form>
     </Sheet>
-  );
-}
-
-const DEVICE_HINT: Record<DeviceState, string> = {
-  on: "Mentions, comments, reactions and reminders arrive on this device, even with the app closed.",
-  off: "Get mentions, comments, reactions and reminders here, even with the app closed.",
-  blocked: "Notifications are blocked for this site. Allow them in your browser’s site settings, then come back.",
-  unsupported: "This browser can’t show notifications from the app.",
-  "server-off": "Phone notifications aren’t set up on the server yet. Your admin can turn them on.",
-};
-
-/** Web Push for the device in hand. The toggles below choose which kinds arrive. */
-function DevicePush() {
-  const toast = useToast();
-  const [state, setState] = useState<DeviceState | null>(null);
-  const [status, setStatus] = useState<PushStatus | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    let live = true;
-    api
-      .get<PushStatus>("/push")
-      .then(async (st) => {
-        const ds = await deviceState(st);
-        if (live) {
-          setStatus(st);
-          setState(ds);
-        }
-      })
-      .catch(() => live && setState("unsupported"));
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  if (state === null || status === null) return null;
-  const installFirst = state === "off" && needsInstallFirst();
-  const change = async (on: boolean) => {
-    setBusy(true);
-    try {
-      const next = on ? await turnOn(status) : await turnOff();
-      setState(next);
-      if (on && next === "on") toast("Notifications are on for this device");
-      if (on && next === "blocked") toast("Notifications are blocked for this site");
-    } catch (err) {
-      toast(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-  const usable = state === "on" || state === "off";
-  return (
-    <Toggle
-      icon={BellRing}
-      checked={state === "on"}
-      disabled={!usable || busy || installFirst}
-      onChange={(v) => void change(v)}
-      label="Notifications on this device"
-      description={installFirst ? "On iPhone and iPad, add the app to your Home Screen first (Share, then Add to Home Screen), then turn this on there." : DEVICE_HINT[state]}
-    />
   );
 }

@@ -58,7 +58,6 @@ DEFAULT_PRIVACY: dict[str, bool] = {
     "sleep": True,
     "rest_days": True,
     "water": False,
-    "energy": False,
 }
 
 DEFAULT_NOTIFY: dict[str, Any] = {
@@ -99,6 +98,8 @@ class User(UserMixin, db.Model):
     notify: Mapped[dict[str, Any]] = mapped_column(JSON, default=lambda: dict(DEFAULT_NOTIFY))
     # Look and feel, sent only to its owner. NULL until they change something.
     appearance: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    # Whether they have been through, or skipped, the questions that follow sign-up.
+    setup_done: Mapped[bool] = mapped_column(Boolean, default=False)
     # The secret in the address other calendars read this member's plans from. Empty = off.
     calendar_token: Mapped[str | None] = mapped_column(String(64), unique=True, index=True)
 
@@ -357,7 +358,7 @@ class GoalCheckin(db.Model):
 
 
 class DailyMetric(db.Model):
-    """Optional daily numbers: steps, sleep, water, energy, rest day."""
+    """Optional daily numbers: steps, sleep, water, rest day."""
 
     __table_args__ = (UniqueConstraint("user_id", "day"),)
 
@@ -367,7 +368,7 @@ class DailyMetric(db.Model):
     steps: Mapped[int | None] = mapped_column(Integer)
     sleep_hours: Mapped[float | None] = mapped_column(Float)
     water_glasses: Mapped[int | None] = mapped_column(Integer)
-    energy: Mapped[int | None] = mapped_column(Integer)  # 1-5
+    energy: Mapped[int | None] = mapped_column(Integer)  # retired: no longer asked for or sent, old answers are kept
     rest_day: Mapped[bool] = mapped_column(Boolean, default=False)
 
 

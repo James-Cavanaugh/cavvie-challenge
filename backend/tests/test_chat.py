@@ -13,7 +13,8 @@ def say(client, text="Hello", **extra):
 
 
 def notes(client):
-    return [(n["kind"], n["text"]) for n in client.get("/api/notifications").get_json()["items"]]
+    """Without the daily reminder, which appears only when the tests run in the evening."""
+    return [(n["kind"], n["text"]) for n in client.get("/api/notifications").get_json()["items"] if n["kind"] != "reminder"]
 
 
 def test_reply_quotes_the_original_and_tells_its_author(sam, rosa):

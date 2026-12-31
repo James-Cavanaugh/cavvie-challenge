@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Scale } from "lucide-react";
 import type { Activity, MacroSplit, Nutrition, Sex } from "../data/types";
 import { errorMessage } from "../lib/api";
-import { ACTIVITY, MACROS, SPLITS, caloriesFrom, fuelFor, macroTargets, weeklyPounds } from "../lib/nutrition";
+import { ACTIVITY, MACROS, SPLITS, caloriesFrom, fuelFor, heightFrom, macroTargets, plausibleBirthYear, weeklyPounds } from "../lib/nutrition";
 import { fmt, relativeTime } from "../lib/util";
 import { useStore } from "../state/store";
 import { useToast } from "./Toast";
@@ -30,10 +30,10 @@ export function CaloriePlan({ onSaved }: { onSaved?: () => void }) {
 
   const ft = parseInt(feet, 10);
   const inch = parseInt(inches || "0", 10);
-  const heightOk = ft >= 3 && ft <= 8 && inch >= 0 && inch < 12;
-  const heightIn = heightOk ? ft * 12 + inch : null;
+  const heightIn = heightFrom(feet, inches);
+  const heightOk = heightIn !== null;
   const bornNum = parseInt(born, 10);
-  const bornOk = born === "" || (bornNum >= year - 110 && bornNum <= year - 5);
+  const bornOk = born === "" || plausibleBirthYear(bornNum, year);
   const next: Nutrition = { ...plan, birthYear: born !== "" && bornOk ? bornNum : null };
   const { weight, weighedAt } = me.fuel;
   const fuel = fuelFor(next, { heightIn, weight, weighedAt, fallback: me.fuel.target }, year);

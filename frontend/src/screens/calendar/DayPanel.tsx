@@ -104,7 +104,7 @@ export function DayPanel({ day, today, cell, plans, metric, mine, group, loading
   );
 }
 
-const hasStats = (m: DailyMetric) => m.restDay || m.steps !== null || m.sleepHours !== null || m.waterGlasses !== null || m.energy !== null;
+const hasStats = (m: DailyMetric) => m.restDay || m.steps !== null || m.sleepHours !== null || m.waterGlasses !== null;
 
 function describe(m: DailyMetric): string {
   return [
@@ -112,7 +112,6 @@ function describe(m: DailyMetric): string {
     m.steps !== null && `${fmt(m.steps)} steps`,
     m.sleepHours !== null && `${fmt(m.sleepHours, 1)} h sleep`,
     m.waterGlasses !== null && `${plural(m.waterGlasses, "glass", "glasses")} of water`,
-    m.energy !== null && `energy ${m.energy} of 5`,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -126,7 +125,7 @@ function DayStats({ day, metric, open, onOpen, onSaved }: { day: string; metric?
       <button type="button" className={s.statsToggle} aria-expanded={open} aria-controls={id} onClick={() => onOpen(!open)}>
         <span className={s.itemText}>
           <span className={s.itemTitle}>Day stats</span>
-          <span className={s.itemMeta}>{metric && hasStats(metric) ? describe(metric) : "Steps, sleep, water, energy, or a rest day"}</span>
+          <span className={s.itemMeta}>{metric && hasStats(metric) ? describe(metric) : "Steps, sleep, water, or a rest day"}</span>
         </span>
         <ChevronDown size={20} aria-hidden className={cx(s.chevron, open && s.chevronOpen)} />
       </button>

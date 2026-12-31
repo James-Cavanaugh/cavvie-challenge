@@ -48,11 +48,38 @@ await step("login offers a preview", async () => {
 await step("opens as Sam without an account", async () => {
   inside = true;
   await page.getByRole("link", { name: /Preview the app/ }).click();
+  const title = page.locator("main h1");
+  await title.waitFor();
+  for (const [i, button] of ["Get started", "Continue", "Continue", "Continue", "Continue", "Continue", "Finish", "Open the app"].entries()) {
+    if (i === 0) await page.getByRole("heading", { name: "Welcome, Sam" }).waitFor();
+    const now = await title.innerText();
+    for (const w of [1280, 390, 320]) {
+      await page.setViewportSize({ width: w, height: w === 320 ? 640 : 860 });
+      await page.waitForTimeout(450);
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (over > 0) problems.push(`setup "${now}" at ${w}: ${over}px sideways`);
+      await page.screenshot({ path: `${OUT}/setup-${i}-${w}.png` });
+    }
+    await page.setViewportSize({ width: 1280, height: 860 });
+    await page.getByRole("button", { name: button }).click();
+    if (button !== "Open the app") await page.waitForFunction((was) => document.querySelector("main h1")?.textContent !== was, now);
+  }
   await page.locator("article").nth(3).waitFor();
   await bar.waitFor();
   if (new URL(page.url()).pathname !== "/") throw new Error(`url ${page.url()}`);
   await page.waitForTimeout(900);
   await page.screenshot({ path: `${OUT}/feed-1280.png` });
+});
+await step("setup can be skipped, and asked for again", async () => {
+  await page.goto(`${BASE}/preview`);
+  await page.getByRole("button", { name: "Skip setup" }).click();
+  await page.locator("article").first().waitFor();
+  await go("/settings");
+  await page.getByRole("button", { name: "Go through setup again" }).click();
+  await page.getByRole("heading", { name: "Welcome, Sam" }).waitFor();
+  await page.getByRole("button", { name: "Get started" }).click();
+  await page.getByRole("button", { name: "Skip setup" }).click();
+  await page.getByRole("heading", { level: 1, name: "Settings" }).waitFor();
 });
 await step("every page opens", async () => {
   for (const path of ["/", "/log", "/log/workout", "/log/stretch", "/log/weight", "/log/meal", "/log/calories", "/progress", "/community", "/calendar", "/chat", "/me", "/u/dee", "/notifications", "/search", "/settings", "/settings/appearance", "/admin"]) {
@@ -148,9 +175,11 @@ await step("coming back finds the changes; start over clears them", async () => 
   await page.getByRole("heading", { name: "Welcome back" }).waitFor();
   inside = true;
   await page.getByRole("link", { name: /Preview the app/ }).click();
+  await page.getByRole("button", { name: "Skip setup" }).click();
   await page.getByText("Preview weigh-in").first().waitFor();
   await bar.getByRole("button", { name: "Start over" }).click();
   await page.getByRole("button", { name: "Erase my changes" }).click();
+  await page.getByRole("button", { name: "Skip setup" }).click();
   await page.waitForFunction(() => !document.body.innerText.includes("Preview weigh-in") && document.querySelectorAll("article").length > 3);
 });
 

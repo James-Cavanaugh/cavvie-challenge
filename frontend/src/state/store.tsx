@@ -603,7 +603,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const updated = await api.patch<Me>("/me", patch);
         auth.setUser(updated);
         dispatch({ type: "calorieTarget", value: updated.calorieTarget });
-        const { notify: _n, appearance: _a, calorieTarget: _c, timezone: _t, mustChangePassword: _m, fuel: _f, nutrition: _u, training: _r, privacy, ...pub } = updated;
+        const { notify: _n, appearance: _a, calorieTarget: _c, timezone: _t, mustChangePassword: _m, setupDone: _s, fuel: _f, nutrition: _u, training: _r, privacy, ...pub } = updated;
         dispatch({ type: "users/upsert", user: { ...pub, privacy: { calories: privacy.calories, height: privacy.height } } });
         return updated;
       },

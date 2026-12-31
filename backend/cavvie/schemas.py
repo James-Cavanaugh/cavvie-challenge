@@ -102,7 +102,6 @@ class PrivacyIn(Strict):
     sleep: bool | None = None
     rest_days: bool | None = Field(default=None, alias="restDays")
     water: bool | None = None
-    energy: bool | None = None
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -171,6 +170,7 @@ class ProfileIn(Strict):
     appearance: AppearanceIn | None = None
     nutrition: NutritionIn | None = None
     training: TrainingIn | None = None
+    setupDone: bool | None = None
 
 
 # ---------- Posts ----------
@@ -424,7 +424,6 @@ class MetricIn(Strict):
     steps: int | None = Field(default=None, ge=0, le=200_000)
     sleepHours: float | None = Field(default=None, ge=0, le=24)
     waterGlasses: int | None = Field(default=None, ge=0, le=50)
-    energy: int | None = Field(default=None, ge=1, le=5)
     restDay: bool | None = None
 
 

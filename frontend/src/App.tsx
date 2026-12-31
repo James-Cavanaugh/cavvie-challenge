@@ -57,6 +57,8 @@ const Appearance = screen(() => import("./screens/Appearance"));
 const Community = screen(() => import("./screens/Community"));
 const Admin = lazy(() => import("./screens/Admin").catch(freshStart)); // admins only: fetched when opened
 
+const Setup = lazy(() => import("./screens/setup/Setup").catch(freshStart));
+
 const ThemeLab = __THEME_LAB__ ? lazy(() => import("./lab/ThemeLab")) : null;
 
 // The hosted preview runs inside a sandboxed frame where URL paths can't change,
@@ -135,6 +137,19 @@ function Ready({ children }: { children: ReactNode }) {
   return state.ready ? <>{children}</> : <SplashScreen />;
 }
 
+/** The setup questions come before the app: after sign-up, at each visit to the preview, and when asked for in Settings. */
+function SetupGate({ children }: { children: ReactNode }) {
+  const { me } = useStore();
+  const [open, setOpen] = useState(!me.setupDone);
+  if (!me.setupDone && !open) setOpen(true);
+  if (!open) return children;
+  return (
+    <Suspense fallback={<SplashScreen />}>
+      <Setup onClose={() => setOpen(false)} />
+    </Suspense>
+  );
+}
+
 function Gate() {
   const { status, user } = useAuth();
   if (status === "loading") return <SplashScreen />;
@@ -146,30 +161,32 @@ function Gate() {
       <Ready>
         <Router>
           <RouteEffects />
-          <Routes>
-            <Route element={<AppShell />}>
-              <Route index element={<Feed />} />
-              <Route path="post/:id" element={<PostDetail />} />
-              <Route path="log" element={<LogHub />} />
-              <Route path="log/workout" element={<WorkoutLogger />} />
-              <Route path="log/stretch" element={<StretchLog />} />
-              <Route path="log/weight" element={<WeightLog />} />
-              <Route path="log/meal" element={<MealLog />} />
-              <Route path="log/calories" element={<CaloriesLog />} />
-              <Route path="progress" element={<Progress />} />
-              <Route path="community" element={<Community />} />
-              <Route path="calendar" element={<Calendar />} />
-              <Route path="chat" element={<Chat />} />
-              <Route path="me" element={<Profile />} />
-              <Route path="u/:handle" element={<Profile />} />
-              <Route path="notifications" element={<Notifications />} />
-              <Route path="search" element={<Search />} />
-              <Route path="settings" element={<Settings />} />
-              <Route path="settings/appearance" element={<Appearance />} />
-              <Route path="admin" element={<Admin />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Route>
-          </Routes>
+          <SetupGate>
+            <Routes>
+              <Route element={<AppShell />}>
+                <Route index element={<Feed />} />
+                <Route path="post/:id" element={<PostDetail />} />
+                <Route path="log" element={<LogHub />} />
+                <Route path="log/workout" element={<WorkoutLogger />} />
+                <Route path="log/stretch" element={<StretchLog />} />
+                <Route path="log/weight" element={<WeightLog />} />
+                <Route path="log/meal" element={<MealLog />} />
+                <Route path="log/calories" element={<CaloriesLog />} />
+                <Route path="progress" element={<Progress />} />
+                <Route path="community" element={<Community />} />
+                <Route path="calendar" element={<Calendar />} />
+                <Route path="chat" element={<Chat />} />
+                <Route path="me" element={<Profile />} />
+                <Route path="u/:handle" element={<Profile />} />
+                <Route path="notifications" element={<Notifications />} />
+                <Route path="search" element={<Search />} />
+                <Route path="settings" element={<Settings />} />
+                <Route path="settings/appearance" element={<Appearance />} />
+                <Route path="admin" element={<Admin />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Route>
+            </Routes>
+          </SetupGate>
         </Router>
       </Ready>
     </StoreProvider>

@@ -137,6 +137,8 @@ def update_me():
         user.nutrition = {**(user.nutrition or {}), **patch.nutrition.model_dump(include=patch.nutrition.model_fields_set)}
     if patch.training is not None:
         user.training = {**(user.training or {}), **patch.training.model_dump(exclude_none=True)}
+    if patch.setupDone is not None:
+        user.setup_done = patch.setupDone
     if patch.appearance is not None:
         user.appearance = patch.appearance.model_dump()
     db.session.commit()
@@ -237,7 +239,7 @@ def put_metric():
     if row is None:
         row = DailyMetric(user_id=user.id, day=data.day)
         db.session.add(row)
-    for field, attr in (("steps", "steps"), ("sleepHours", "sleep_hours"), ("waterGlasses", "water_glasses"), ("energy", "energy")):
+    for field, attr in (("steps", "steps"), ("sleepHours", "sleep_hours"), ("waterGlasses", "water_glasses")):
         if field in data.model_fields_set:
             setattr(row, attr, getattr(data, field))
     if data.restDay is not None:

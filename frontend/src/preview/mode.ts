@@ -12,12 +12,16 @@
 
 export const PREVIEW_PATH = "/preview";
 const FLAG = "cavvie:preview-tab";
+const SETUP = "cavvie:preview-setup";
 
 function detect(): boolean {
   if (typeof window === "undefined" || !window.location) return false; // unit tests
   const asked = window.location.pathname.replace(/\/$/, "") === PREVIEW_PATH;
   try {
-    if (asked) sessionStorage.setItem(FLAG, "1");
+    if (asked) {
+      sessionStorage.setItem(FLAG, "1");
+      sessionStorage.setItem(SETUP, "1"); // each visit starts with the setup questions, as sign-up does
+    }
     if (sessionStorage.getItem(FLAG) !== "1") return false;
   } catch {
     // Storage is blocked: the preview still works, and ends when the tab reloads.
@@ -28,6 +32,27 @@ function detect(): boolean {
 }
 
 export const PREVIEW = detect();
+
+let setupDue: boolean | null = null; // for when storage is blocked
+
+/** Whether the setup questions are still ahead of this visitor. */
+export function previewSetupDue(): boolean {
+  try {
+    return sessionStorage.getItem(SETUP) === "1";
+  } catch {
+    return setupDue ?? PREVIEW;
+  }
+}
+
+export function setPreviewSetupDue(due: boolean) {
+  setupDue = due;
+  try {
+    if (due) sessionStorage.setItem(SETUP, "1");
+    else sessionStorage.removeItem(SETUP);
+  } catch {
+    /* kept in memory */
+  }
+}
 
 /** Browser storage used by the app. Preview gets its own names, so it can't touch a member's settings. */
 export const storageKey = (name: string) => (PREVIEW ? `cavvie:preview:${name}` : `cavvie:${name}`);

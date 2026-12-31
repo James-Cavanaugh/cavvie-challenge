@@ -332,6 +332,13 @@ The only "card" in the system, and it never contains another card.
 - The forced "Choose a new password" screen (after an admin reset) reuses the same layout and offers "Sign out instead".
 - A quiet "Preview" button sits at the top right of the sign-in page.
 
+### Setup questions
+Code: `screens/setup/`. Shown after sign-up, at each visit to the preview, and from Settings.
+- One question per page: header with a segmented Volt progress bar and "Skip setup" on every page, footer with Back and Continue and the line "You can change this later in Settings."
+- Each page saves on Continue. Pages are history entries, so the browser's Back works and a reload stays put.
+- Pick-one answers are full-width rows with a tick; the chosen one gets a Volt outline on Volt Surface.
+- The last question changes the real theme and palette live, beside a sample post. The closing page sums up the answers and says where Settings is.
+
 ### Preview
 - A slim strip above every page says this is a sample group and offers "Start over" and "Sign in". Phones show only "Sign in" there; "Start over" is in Settings.
 

@@ -194,3 +194,12 @@ def test_signup_is_rate_limited(api, invite):
     statuses = [signup(api, invite, username=f"user{i}").status_code for i in range(21)]
     assert 429 not in statuses[:20]
     assert statuses[-1] == 429
+
+
+def test_new_members_get_the_setup_questions_once(api, invite):
+    assert signup(api, invite).get_json()["user"]["setupDone"] is False
+    assert api.patch("/api/me", json={"heightIn": 70, "nutrition": {"birthYear": 1990, "sex": "male"}}).get_json()["setupDone"] is False
+    assert api.patch("/api/me", json={"setupDone": True}).get_json()["setupDone"] is True
+    assert api.get("/api/bootstrap").get_json()["me"]["setupDone"] is True
+    # Settings can ask for them again.
+    assert api.patch("/api/me", json={"setupDone": False}).get_json()["setupDone"] is False
