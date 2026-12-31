@@ -8,6 +8,7 @@ from pathlib import Path
 import click
 from flask import Flask
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 
 from .extensions import db
 from .library_seed import DEFAULT_FOODS, all_exercises, all_stretches
@@ -124,28 +125,31 @@ def register_cli(app: Flask) -> None:
         click.echo(f"Backup {result['name']} ({result['bytes']:,} bytes) saved to {app.config['BACKUP_DIR']}{where}.")
 
     @app.cli.command("restore")
-    @click.argument("path", type=click.Path(exists=True, dir_okay=False, path_type=Path))
-    def restore_command(path: Path):
-        """Load a snapshot into an empty, migrated database."""
-        from .backup import restore
+    @click.argument("backup")
+    def restore_command(backup: str):
+        """Load a snapshot (a file, or the name of one in the bucket) into an empty, migrated database."""
+        from .backup import fetch, restore
 
         try:
-            counts = restore(path)
+            counts = restore(fetch(backup))
         except ValueError as exc:
             raise click.ClickException(str(exc)) from exc
         click.echo("Restored: " + ", ".join(f"{k} {v}" for k, v in counts.items() if v))
 
     @app.cli.command("send-reminders")
     def send_reminders_command():
-        """Create due reminders for everyone and push them. Run hourly from cron."""
+        """Create due reminders for everyone and push them. Safe to run every few minutes from cron."""
         from . import webpush
         from .progress import daily_reminders
 
         users = db.session.scalars(select(User).where(User.active.is_(True))).all()
         before = db.session.scalar(select(func.count(Notification.id))) or 0
         for user in users:
-            daily_reminders(user)
-        db.session.commit()
+            try:
+                daily_reminders(user)
+                db.session.commit()
+            except IntegrityError:  # they opened the app this second, and it made the same reminder
+                db.session.rollback()
         webpush.wait()
         made = (db.session.scalar(select(func.count(Notification.id))) or 0) - before
         click.echo(f"Checked {len(users)} members, {made} new reminders" + ("" if webpush.enabled() else " (push is off: no VAPID keys)") + ".")

@@ -737,6 +737,10 @@ def group_progress() -> dict[str, Any]:
     }
 
 
+# Plans without a time are announced from this hour on. Cron runs all night, and nobody wants that push at midnight.
+MORNING = 8
+
+
 def daily_reminders(user: User) -> None:
     """Create today's reminder notifications lazily, when the user next loads them."""
     from .models import CalendarPlan
@@ -749,7 +753,7 @@ def daily_reminders(user: User) -> None:
     today = now_local.date()
     plans = db.session.scalars(select(CalendarPlan).where(CalendarPlan.user_id == user.id)).all()
     for plan in plans:
-        if plan.kind != "rest" and not plan.start_time and plan_occurs(plan, today) and today.isoformat() not in (plan.done_days or []):
+        if now_local.hour >= MORNING and plan.kind != "rest" and not plan.start_time and plan_occurs(plan, today) and today.isoformat() not in (plan.done_days or []):
             notify(user, "plan", text=f"Planned today: {plan.title}", dedupe_key=f"plan:{plan.id}:{today.isoformat()}")
     timed_reminders(user, plans)
     hour = int(user.notify_value("reminder_hour") or 19)

@@ -37,8 +37,39 @@ export default defineRailway(() => {
     },
   });
 
+  // Scheduled jobs: the same image, started on a schedule (UTC) to run one command and stop.
+  const job = (name: string, cronSchedule: string, startCommand: string, env: Record<string, string>) =>
+    service(name, {
+      source: github("James-Cavanaugh/cavvie-challenge", { branch: "main" }),
+      build: { builder: "DOCKERFILE", dockerfilePath: "Dockerfile" },
+      startCommand,
+      deploy: { cronSchedule, restartPolicyType: "NEVER" },
+      replicas: { sfo: 1 },
+      env: {
+        FLASK_SQLALCHEMY_DATABASE_URI: "${{Postgres.DATABASE_URL}}",
+        FLASK_SECRET_KEY: "${{web.FLASK_SECRET_KEY}}",
+        ...env,
+      },
+    });
+
+  // Every 5 minutes, the most often Railway allows, so a plan with a start time is announced close to it.
+  const reminders = job("reminders", "*/5 * * * *", "flask send-reminders", {
+    FLASK_VAPID_SUBJECT: "${{web.FLASK_VAPID_SUBJECT}}",
+    FLASK_VAPID_PUBLIC_KEY: "${{web.FLASK_VAPID_PUBLIC_KEY}}",
+    FLASK_VAPID_PRIVATE_KEY: "${{web.FLASK_VAPID_PRIVATE_KEY}}",
+  });
+
+  // Daily, in the middle of the night in the US.
+  const backups = job("backups", "0 10 * * *", "flask backup", {
+    FLASK_S3_BUCKET: "${{app-photos.BUCKET}}",
+    FLASK_S3_ENDPOINT_URL: "${{app-photos.ENDPOINT}}",
+    FLASK_S3_REGION: "${{app-photos.REGION}}",
+    FLASK_S3_ACCESS_KEY_ID: "${{app-photos.ACCESS_KEY_ID}}",
+    FLASK_S3_SECRET_ACCESS_KEY: "${{app-photos.SECRET_ACCESS_KEY}}",
+  });
+
   return project("cavvie-challenge", {
     variables: { managed: true },
-    resources: [web, Postgres, appPhotos],
+    resources: [web, reminders, backups, Postgres, appPhotos],
   });
 });

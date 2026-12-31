@@ -1,6 +1,8 @@
 import io
 from datetime import date, timedelta
 
+import pytest
+from botocore.exceptions import ClientError
 from PIL import Image
 
 from cavvie.extensions import db
@@ -162,6 +164,53 @@ def test_backup_and_restore_roundtrip(app, sam, tmp_path):
         counts = restore(path)
         assert counts["post"] >= 1 and counts["user"] == 1
         db.drop_all()
+
+
+class FakeBucket:
+    """The four S3 calls backups make, kept in memory."""
+
+    def __init__(self):
+        self.objects = {}
+
+    def put_object(self, *, Bucket, Key, Body, ContentType):
+        self.objects[Key] = Body
+
+    def get_object(self, *, Bucket, Key):
+        if Key not in self.objects:
+            raise ClientError({"Error": {"Code": "NoSuchKey"}}, "GetObject")
+        return {"Body": io.BytesIO(self.objects[Key])}
+
+    def delete_object(self, *, Bucket, Key):
+        del self.objects[Key]
+
+    def list_objects_v2(self, *, Bucket, Prefix):
+        return {"Contents": [{"Key": k, "Size": len(v)} for k, v in self.objects.items() if k.startswith(Prefix)]}
+
+
+@pytest.mark.config(S3_BUCKET="photos")
+def test_backups_live_in_the_bucket(app, sam, monkeypatch):
+    bucket = FakeBucket()
+    monkeypatch.setattr("cavvie.storage._s3", lambda: bucket)
+    bucket.objects["uploads/photo.webp"] = b"photo"
+    for day in range(1, 15):
+        bucket.objects[f"backups/cavvie-202001{day:02}-100000.json.gz"] = b"old"
+
+    result = app.test_cli_runner().invoke(args=["backup"])
+    assert result.exit_code == 0 and "the bucket" in result.output
+    names = [b["name"] for b in sam.get("/api/admin/overview").get_json()["backups"]]
+    assert names[0] > "cavvie-2020" and names[1] == "cavvie-20200114-100000.json.gz"
+    assert "backups/cavvie-20200101-100000.json.gz" not in bucket.objects  # only the latest 14 stay
+    assert "uploads/photo.webp" in bucket.objects
+
+    # A new server has none of these files on its own disk.
+    from cavvie.backup import _backup_dir, fetch
+
+    with app.app_context():
+        for path in _backup_dir().iterdir():
+            path.unlink()
+        assert fetch(names[0]).read_bytes() == bucket.objects[f"backups/{names[0]}"]
+        with pytest.raises(ValueError, match="no backup"):
+            fetch("cavvie-nope.json.gz")
 
 
 def test_unknown_api_route_is_json_404(sam):

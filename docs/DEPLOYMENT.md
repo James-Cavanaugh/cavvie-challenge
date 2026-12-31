@@ -31,18 +31,17 @@ railway ssh keys add                                  # once per computer
 railway ssh --service web -- flask create-invite
 ```
 
-**Reminders:** add a second cron service on the same image, every hour (`0 * * * *`), with
-the command `flask send-reminders`. It creates each member's evening "nothing logged yet"
-reminder and today's calendar plans, and pushes them to their devices. Without it, reminders
-still appear in the app, but only when the member opens it. `python run.py serve` also checks every
-minute for plans whose start time has come. Under gunicorn, run the cron more often (`*/5 * * * *`)
-if start times should be announced on time.
+Two scheduled jobs run on the same image. Both are in `.railway/railway.ts`, with times in UTC:
 
-**Backups:** add a Railway cron service on the same image with the command
-`flask backup` (daily is plenty). Each run writes a gzipped JSON snapshot and copies it
-to the bucket, keeping the latest 14 (`FLASK_BACKUP_KEEP`). Admins can also run one from
-**Admin → Backups**. To restore, point a fresh, migrated database at
-`flask restore <file>`.
+- **`reminders`**, every 5 minutes: `flask send-reminders` creates each member's evening "nothing logged yet"
+  reminder and their calendar plans, and pushes them to their devices. Plans without a time wait until 8 in the
+  member's own morning. Nothing is sent twice. (`python run.py serve` only announces plans with a start time.)
+- **`backups`**, daily at 10:00: `flask backup` saves a gzipped JSON snapshot of the database to the bucket and
+  keeps the latest 14 (`FLASK_BACKUP_KEEP`). Admins can also run one from **Admin → Backups**, which lists them.
+  Photos aren't in it: they are only in the bucket.
+
+**To restore,** point the app at an empty, migrated database and run `flask restore <name>`, with a name from that
+list or the path of a file.
 
 The app runs as **one gunicorn worker with 32 threads** on purpose: Socket.IO rooms and
 the in-memory rate limiter live in that one process. To scale past one worker, add Redis

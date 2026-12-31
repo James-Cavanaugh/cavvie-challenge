@@ -67,7 +67,38 @@ def run_backup() -> dict[str, Any]:
     return {"name": name, "bytes": len(data), "uploaded": uploaded}
 
 
+def fetch(name: str) -> Path:
+    """A backup as a local file: the file itself, or one downloaded from the bucket by its name."""
+    path = Path(name)
+    if path.is_file():
+        return path
+    if not current_app.config.get("S3_BUCKET"):
+        raise ValueError(f"There is no file called {name}.")
+    from botocore.exceptions import ClientError
+
+    from .storage import _s3
+
+    try:
+        found = _s3().get_object(Bucket=current_app.config["S3_BUCKET"], Key=f"backups/{path.name}")
+    except ClientError as exc:
+        raise ValueError(f"There is no backup called {path.name} in the bucket.") from exc
+    path = _backup_dir() / path.name
+    path.write_bytes(found["Body"].read())
+    return path
+
+
 def list_backups() -> list[dict[str, Any]]:
+    """Newest first. From the bucket when there is one: the server's own disk doesn't outlive a deploy."""
+    if current_app.config.get("S3_BUCKET"):
+        from botocore.exceptions import BotoCoreError, ClientError
+
+        from .storage import _s3
+
+        try:
+            listed = _s3().list_objects_v2(Bucket=current_app.config["S3_BUCKET"], Prefix="backups/").get("Contents", [])
+            return [{"name": o["Key"].removeprefix("backups/"), "bytes": o["Size"]} for o in sorted(listed, key=lambda o: o["Key"], reverse=True)]
+        except (BotoCoreError, ClientError):  # the rest of the admin page still works
+            current_app.logger.exception("Could not list the backups in the bucket")
     out = []
     for path in sorted(_backup_dir().glob("cavvie-*.json.gz"), reverse=True):
         out.append({"name": path.name, "bytes": path.stat().st_size})
