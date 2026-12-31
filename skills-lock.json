@@ -1,0 +1,61 @@
+{
+  "skills": {
+    "flask-expert": {
+      "commit": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "computedHash": "f40b175c15e99f6d972498b4c53be5a774b67346497a15b14d504e8c28ed0c94",
+      "skillPath": "plugin/skills/flask-expert/SKILL.md",
+      "source": "Jeffallan/claude-skills",
+      "sourceType": "github"
+    },
+    "magic-ui": {
+      "commit": "2d92361b27c10137b4f130ca9e7fb0bbf2f0777e",
+      "computedHash": "8be692c53336b070fc1199b23e4c0331941ed72c0d09ef8c12a4aceb1c1b6bc6",
+      "skillPath": "skills/magic-ui/SKILL.md",
+      "source": "magicuidesign/magicui",
+      "sourceType": "github"
+    },
+    "migrate-radix-to-base": {
+      "commit": "00d00f6a6c64c5854dcfa5be1351d9f00c57383c",
+      "computedHash": "7644de21e9aa533904def58c30f809ae6574c3cabc6396ab8b03dee751e8ffbe",
+      "skillPath": "skills/migrate-radix-to-base/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    },
+    "react-bits": {
+      "commit": "9dccc7e0f435e05c78c1464bce375cd37281b7d1",
+      "computedHash": "f5f636c3d819e80206837c3e55ba1a26c52fd6455c2fc738f4d464290c9edb49",
+      "skillPath": "skills/react-bits/SKILL.md",
+      "source": "DavidHDev/react-bits",
+      "sourceType": "github"
+    },
+    "shadcn": {
+      "commit": "00d00f6a6c64c5854dcfa5be1351d9f00c57383c",
+      "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6",
+      "computedHash": "c0ef2d65d90faebbd6e7a6b2a3a0345f88c514d0e457f055dcafe3b90755c89c",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5b2570ca07db182833ba721f0f2c4482370a91a2d4b494050c3388fb8efe6a05",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,0 +1,34 @@
+/* Color comes from the parent via `color`, so each category tints its own figure. */
+.map {
+  display: block;
+  flex: none;
+}
+
+.skin {
+  fill: var(--line-strong);
+  opacity: 0.6;
+}
+
+.soft {
+  fill: currentColor;
+  opacity: 0.45;
+}
+
+.lit {
+  fill: currentColor;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+}
+
+.rest {
+  fill: var(--ink-muted);
+  opacity: 0.45;
+}

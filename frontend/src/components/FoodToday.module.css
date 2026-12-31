@@ -1,0 +1,42 @@
+.card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.head > button {
+  margin-left: auto;
+}
+
+.title {
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+
+.big {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.big > span:first-child {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.of,
+.left {
+  color: var(--ink-secondary);
+}
+
+.left {
+  font-size: var(--text-sm);
+}

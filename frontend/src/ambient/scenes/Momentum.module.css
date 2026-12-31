@@ -1,0 +1,68 @@
+.scene,
+.lanes,
+.parallax {
+  position: absolute;
+  inset: 0;
+}
+
+.scene {
+  overflow: hidden;
+}
+
+.light {
+  position: absolute;
+  left: -45vmax;
+  top: -45vmax;
+  width: 90vmax;
+  height: 90vmax;
+  background: radial-gradient(closest-side, oklch(from var(--volt) l c h / 0.13), transparent);
+}
+
+/* Lanes run edge to edge on one shared angle, like a track seen from above. */
+.laneA,
+.laneB,
+.laneC {
+  position: absolute;
+  top: -30%;
+  height: 160%;
+  rotate: 24deg;
+  border-radius: 999px;
+}
+
+.drift {
+  animation: drift 14s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(calc(var(--drift) * -1));
+  }
+  to {
+    transform: translateX(var(--drift));
+  }
+}
+
+.laneA {
+  right: 4%;
+  width: 34vw;
+  background: linear-gradient(to bottom, transparent 8%, oklch(from var(--volt) calc(l * 0.62) c calc(h + 38) / 0.17), transparent 86%);
+}
+
+.laneB {
+  right: -6%;
+  width: 15vw;
+  background: linear-gradient(to bottom, transparent 20%, oklch(from var(--volt) l c h / 0.2), transparent 74%);
+}
+
+.laneC {
+  left: 15%;
+  width: 7vw;
+  background: linear-gradient(to top, transparent 6%, oklch(from var(--volt) l c h / 0.13), transparent 70%);
+}
+
+@media (min-width: 1024px) {
+  /* Calm behind the reading column. */
+  .lanes {
+    mask-image: linear-gradient(to right, #000 22%, rgb(0 0 0 / 0.35) 38%, rgb(0 0 0 / 0.35) 72%, #000 88%);
+  }
+}

@@ -1,0 +1,216 @@
+.empty {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.goals {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.goal {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.goalTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.goalIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink-secondary);
+}
+
+.goalIconDone {
+  background: var(--volt);
+  color: var(--on-volt);
+}
+
+.goalText {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.goalTitle {
+  font-weight: 600;
+}
+
+.goalMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.goalValue {
+  font-size: var(--text-stat);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.goalOf {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+/* ---------- Achievements ---------- */
+
+.achievements {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-4) var(--space-2);
+}
+
+.achievement {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  text-align: center;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--ink-muted);
+}
+
+.tier-bronze {
+  background: oklch(0.72 0.1 55);
+  color: oklch(0.25 0.05 55);
+}
+
+.tier-silver {
+  background: oklch(0.86 0.01 250);
+  color: oklch(0.28 0.01 250);
+}
+
+.tier-gold {
+  background: var(--volt);
+  color: var(--on-volt);
+}
+
+.achName {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.achMeta {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  line-height: 1.3;
+}
+
+.locked .achName {
+  color: var(--ink-secondary);
+}
+
+/* ---------- Form ---------- */
+
+.form {
+  display: grid;
+  gap: var(--space-5);
+  padding-top: var(--space-2);
+}
+
+.formGroup {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.formLabel {
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.formHint {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+@media (max-width: 420px) {
+  .formRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.more {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  margin: -8px -10px -8px 0;
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+}
+
+.more:hover {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.checkin {
+  justify-self: start;
+}
+
+.alignEnd {
+  align-self: end;
+}
+
+.achievement:not(.locked) .badge {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.achievement:not(.locked):hover .badge {
+  transform: scale(1.08) rotate(-6deg);
+}
+
+.goalIcon {
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+
+.goalIconDone svg {
+  animation: pop 460ms var(--ease-out);
+}
+
+.lift {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.liftChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

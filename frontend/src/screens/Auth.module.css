@@ -1,0 +1,151 @@
+.frame {
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: calc(var(--safe-top) + var(--space-8)) var(--space-4) calc(var(--safe-bottom) + var(--space-8));
+}
+
+.card {
+  width: min(100%, 420px);
+  display: grid;
+  gap: var(--space-6);
+}
+
+@media (min-width: 560px) {
+  .card {
+    padding: var(--space-8);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.preview {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--volt-surface);
+  color: var(--volt-text);
+  font-weight: 700;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .preview:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.preview:active {
+  transform: scale(0.97);
+}
+
+.head {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-display-md);
+  font-weight: 700;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.intro {
+  color: var(--ink-secondary);
+  text-wrap: pretty;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.passwordWrap {
+  position: relative;
+}
+
+/* Sits inside the input's right edge, below the label. */
+.reveal {
+  position: absolute;
+  right: 2px;
+  top: 26px;
+}
+
+.passwordWrap input {
+  padding-right: 48px;
+}
+
+.code input {
+  font-family: var(--font-num);
+  font-size: var(--text-lg);
+  letter-spacing: 0.08em;
+}
+
+.error {
+  min-height: 0;
+  color: var(--danger);
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+.error:empty {
+  display: none;
+}
+
+.small {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.foot {
+  color: var(--ink-secondary);
+  text-align: center;
+}
+
+.link {
+  color: var(--volt-text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: var(--tap);
+}
+
+.splash {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  animation: breathe 1.6s var(--ease-out) infinite alternate;
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    animation: none;
+  }
+}

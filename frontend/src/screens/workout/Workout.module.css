@@ -1,0 +1,710 @@
+/* ---------- Summary strip ---------- */
+
+.summaryStrip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.summaryStrip > div {
+  display: grid;
+  gap: 2px;
+}
+
+.summaryStrip dt {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.summaryStrip dd {
+  margin: 0;
+  font-size: var(--text-stat);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.live {
+  color: var(--volt-text);
+}
+
+.unit {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+/* ---------- Before it starts ---------- */
+
+.late {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.planned {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--volt-soft);
+  font-weight: 600;
+}
+
+.planned > svg {
+  flex: none;
+  color: var(--volt-text);
+}
+
+.planned > span {
+  flex: 1;
+}
+
+.actions {
+  display: flex;
+  flex: 1;
+  gap: var(--space-2);
+}
+
+.actions > button:last-child {
+  flex: 1;
+}
+
+@media (min-width: 1024px) {
+  .actions {
+    justify-content: flex-end;
+  }
+
+  .actions > button:last-child {
+    flex: none;
+    min-width: 200px;
+  }
+}
+
+/* ---------- Empty start ---------- */
+
+.start {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.startHead {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-6) 0 var(--space-2);
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+.startTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: 600;
+  line-height: 1.1;
+  margin-top: var(--space-2);
+  color: var(--ink);
+}
+
+.startBody {
+  max-width: 34ch;
+  font-size: var(--text-sm);
+}
+
+.routines {
+  display: grid;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.routines li + li {
+  border-top: 1px solid var(--line);
+}
+
+.routine {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  color: var(--ink-secondary);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.routine svg {
+  margin-top: 2px;
+  flex: none;
+}
+
+.routine:hover {
+  background: var(--surface-raised);
+}
+
+.routineText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.routineName {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.routineList {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+/* ---------- Exercise block ---------- */
+
+.block {
+  display: grid;
+  gap: var(--space-3);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--line);
+}
+
+.blockHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-right: calc(var(--space-2) * -1);
+}
+
+.blockTitleWrap {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.blockTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+  padding-top: 8px;
+}
+
+.muscles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.muscle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  background: var(--cat-workout-soft);
+  color: var(--ink);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.muscleSecondary {
+  background: var(--surface-raised);
+  color: var(--ink-secondary);
+}
+
+.equipment {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 4px;
+  font-size: var(--text-label);
+  color: var(--ink-muted);
+}
+
+/* Indented under the title so it reads as part of the exercise header. */
+.note {
+  height: 32px;
+  margin: calc(var(--space-2) * -1) 0 0 calc(40px + var(--space-3));
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+  outline: 0;
+}
+
+.note:focus-visible {
+  border-bottom-color: var(--volt-text);
+}
+
+/* ---------- Set table ---------- */
+
+.table {
+  width: calc(100% + var(--space-4) * 2);
+  margin-inline: calc(var(--space-4) * -1);
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  table-layout: fixed;
+}
+
+@media (min-width: 768px) {
+  .table {
+    width: 100%;
+    margin-inline: 0;
+  }
+}
+
+.table th {
+  height: 24px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.table th svg {
+  margin: 0 auto;
+}
+
+.table th:first-child,
+.table td:first-child {
+  width: 56px;
+}
+
+.table th:last-child,
+.table td:last-child {
+  width: 60px;
+}
+
+.table th.prevCol,
+.table td.prevCol {
+  width: 26%;
+}
+
+.table td {
+  height: 48px;
+  padding: 0 4px;
+  text-align: center;
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+
+.row td:first-child {
+  padding-left: var(--space-2);
+}
+
+.row td:last-child {
+  padding-right: var(--space-2);
+}
+
+.row td {
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+
+.row {
+  animation: fade-in var(--dur-slow) var(--ease-out);
+}
+
+.rowDone td {
+  background: var(--volt-soft);
+}
+
+.prev {
+  color: var(--ink-muted);
+  font-size: var(--text-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.setNum {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: var(--text-body);
+  color: var(--ink);
+}
+
+.setNum:hover {
+  background: var(--surface-raised);
+}
+
+.setWarm {
+  color: var(--ember);
+}
+
+.cell {
+  width: 100%;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: var(--surface-raised);
+  text-align: center;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  outline: 0;
+  transition: box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.cell:focus {
+  box-shadow: 0 0 0 2px var(--volt-text);
+}
+
+.rowDone .cell {
+  background: transparent;
+}
+
+.check {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink-muted);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.check:hover {
+  background: var(--surface-high);
+  color: var(--ink);
+}
+
+.checkOn,
+.checkOn:hover {
+  background: var(--volt);
+  color: var(--on-volt);
+}
+
+.checkOn svg {
+  animation: pop var(--dur-slow) var(--ease-out);
+}
+
+/* No check column while planning. */
+.table.planning th:last-child,
+.table.planning td:last-child {
+  width: auto;
+  padding-right: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .table.planning th:last-child,
+  .table.planning td:last-child {
+    padding-right: 4px;
+  }
+}
+
+.blockActions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.blockActions > :first-child {
+  flex: 1;
+}
+
+.addExercise {
+  margin-top: calc(var(--space-2) * -1);
+}
+
+.menu {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+/* ---------- Rest timer ---------- */
+
+.restSpacer {
+  height: 64px;
+}
+
+.rest {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tap-lg) + var(--space-6) + var(--safe-bottom) + var(--space-2));
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: min(calc(100% - 24px), 440px);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--surface-high);
+  box-shadow: var(--shadow-float);
+  transform: translateX(-50%);
+  animation: rise-in var(--dur-base) var(--ease-out);
+}
+
+@media (min-width: 1024px) {
+  .rest {
+    left: calc(50% + var(--rail-w) / 2);
+  }
+}
+
+.restIcon {
+  color: var(--volt-text);
+  flex: none;
+}
+
+.restLabel {
+  margin-left: var(--space-1);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.restTime {
+  flex: 1;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+/* ---------- Picker ---------- */
+
+.picker {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.searchWrap {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--tap-lg);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+}
+
+.searchWrap:focus-within {
+  border-color: var(--volt-text);
+  box-shadow: 0 0 0 3px var(--volt-soft);
+}
+
+.searchIcon {
+  color: var(--ink-muted);
+  flex: none;
+}
+
+.search {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  outline: 0;
+  font-size: var(--text-body);
+}
+
+.exList {
+  display: grid;
+  margin-inline: calc(var(--space-2) * -1);
+}
+
+.exItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.resultCount {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.exRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  text-align: left;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.exRow:hover {
+  background: var(--surface-raised);
+}
+
+.exRowOn,
+.exRowOn:hover {
+  background: var(--volt-soft);
+}
+
+.exGlyph {
+  color: var(--cat-workout);
+}
+
+.exText {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.exName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--space-2);
+  font-weight: 600;
+}
+
+.closest {
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.exMeta {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.exCheck {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--line-strong);
+}
+
+.exCheckOn {
+  background: var(--volt);
+  color: var(--on-volt);
+  box-shadow: none;
+}
+
+.noMatch {
+  padding: var(--space-4) 0;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+/* ---------- Custom exercise ---------- */
+
+.customForm {
+  display: grid;
+  gap: var(--space-5);
+  padding-top: var(--space-2);
+}
+
+.fieldset {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.wrapChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.error {
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
+
+.customActions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkOn svg {
+    animation: none;
+  }
+}
+
+.sortable {
+  position: relative;
+}
+
+.grip {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: var(--tap);
+  color: var(--ink-muted);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.grip:active {
+  cursor: grabbing;
+}
+
+/* Reordering: every exercise folds to its title, and the one in hand lifts off the page. */
+.exercises {
+  display: grid;
+  gap: inherit;
+}
+
+.sorting .block {
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.sorting .block > :not(.blockHead),
+.sorting .muscles,
+.sorting .addExercise {
+  display: none;
+}
+
+.sorting .blockHead {
+  align-items: center;
+  margin-right: 0;
+}
+
+.sorting [style*="z-index: 5"] .block {
+  background: var(--surface-high);
+  box-shadow: var(--shadow-float);
+}
+
+.sorting {
+  user-select: none;
+  cursor: grabbing;
+}
+
+.forward {
+  animation: slide-forward var(--dur-slow) var(--ease-out);
+}
+
+.back {
+  animation: slide-back var(--dur-slow) var(--ease-out);
+}

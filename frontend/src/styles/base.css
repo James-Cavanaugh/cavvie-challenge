@@ -1,0 +1,282 @@
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Keep focused/anchored elements clear of the sticky top bar and bottom bars. */
+  scroll-padding-top: calc(var(--topbar-h) + var(--safe-top) + 64px);
+  scroll-padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 24px);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--ground);
+  /* Browser chrome wears the palette, not the platform defaults. */
+  accent-color: var(--volt);
+  caret-color: var(--volt-text);
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  /* No background here: it would cover the ambient layer. <html> paints the ground. */
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button,
+label {
+  touch-action: manipulation;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+a,
+input,
+label,
+[role="option"] {
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--volt-text);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--volt);
+  color: var(--on-volt);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+/* Numbers that are compared use the numeric face with tabular figures. */
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Big titles and headline numbers. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.95;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.secondary {
+  color: var(--ink-secondary);
+}
+
+.mention {
+  color: var(--volt-text);
+  font-weight: 600;
+}
+
+a.mention:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Page body aligned with the TopBar's content width (set --page-w on a wrapper). */
+.page {
+  max-width: var(--page-w, var(--column-w));
+  margin-inline: auto;
+  padding: var(--space-4) var(--space-4) var(--space-10);
+  background: var(--veil-page);
+}
+
+@media (min-width: 1024px) {
+  .page {
+    padding: var(--space-6) var(--space-6) var(--space-12);
+    background: none;
+    isolation: isolate;
+    position: relative;
+  }
+
+  /* A blurred copy, so the veil fades out on every side with no visible edge. */
+  .page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--veil-page);
+    filter: blur(60px);
+    pointer-events: none;
+  }
+}
+
+/* Reduced motion, from the system or from Appearance settings (theme/appearance.ts sets the attribute). */
+html[data-motion="reduced"] {
+  --dur-press: 0ms;
+  --dur-fast: 0ms;
+  --dur-base: 0ms;
+  --dur-slow: 0ms;
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ---------- Moving between screens (motion/morph.ts) ---------- */
+
+@keyframes slide-forward {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+@keyframes slide-back {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+
+::view-transition-old(root) {
+  animation-duration: 120ms;
+}
+
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+::view-transition-group(post),
+::view-transition-group(glyph) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease-out);
+  overflow: clip;
+}
+
+::view-transition-group(post) {
+  border-radius: var(--radius-lg);
+}
+
+::view-transition-old(post),
+::view-transition-new(post) {
+  animation-duration: 180ms;
+}

@@ -1,0 +1,126 @@
+.page {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.groupLabel {
+  font-size: var(--text-label);
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-2) var(--space-3);
+  margin: 0 calc(var(--space-3) * -1);
+  border-radius: var(--radius-md);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.row:hover {
+  background: var(--surface);
+}
+
+.unread {
+  background: var(--surface);
+}
+
+.unread:hover {
+  background: var(--surface-raised);
+}
+
+.lead {
+  position: relative;
+  flex: none;
+}
+
+.iconTile {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--ink-secondary);
+}
+
+.kindBadge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface-high);
+  color: var(--ink);
+  box-shadow: 0 0 0 2px var(--ground);
+}
+
+.k-reaction,
+.k-join,
+.k-wave {
+  background: var(--cat-meal-soft);
+  color: var(--cat-meal);
+}
+
+.k-comment,
+.k-mention {
+  background: var(--cat-stretch-soft);
+  color: var(--cat-stretch);
+}
+
+.k-achievement,
+.k-goal {
+  background: var(--volt);
+  color: var(--on-volt);
+}
+
+.k-reminder,
+.k-plan {
+  background: var(--cat-weight-soft);
+  color: var(--cat-weight);
+}
+
+.text {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.body {
+  text-wrap: pretty;
+}
+
+.unread .body {
+  font-weight: 600;
+}
+
+.time {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--volt);
+}

@@ -1,0 +1,15 @@
+# Optional local PostgreSQL, matching production. `docker compose up -d`, then set
+# FLASK_SQLALCHEMY_DATABASE_URI=postgresql://cavvie:cavvie@localhost:5433/cavvie in .env.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: cavvie
+      POSTGRES_PASSWORD: cavvie
+      POSTGRES_DB: cavvie
+    ports:
+      - "5433:5432"
+    volumes:
+      - cavvie-pg:/var/lib/postgresql/data
+volumes:
+  cavvie-pg:

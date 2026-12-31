@@ -1,0 +1,173 @@
+/* Color comes from the post's category. Quiet parts are that same color, sunk into the card. */
+.art {
+  --quiet: color-mix(in oklab, currentColor 20%, var(--surface));
+  display: grid;
+  justify-items: end;
+  align-items: end;
+}
+
+.bodies {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.body {
+  height: 188px;
+  width: auto;
+}
+
+.wide {
+  width: 168px;
+  height: auto;
+}
+
+.square {
+  width: 128px;
+  height: auto;
+}
+
+@media (max-width: 479px) {
+  .second {
+    display: none;
+  }
+
+  .wide {
+    width: 132px;
+  }
+
+  .square {
+    width: 108px;
+  }
+}
+
+@media (min-width: 768px) {
+  .body {
+    height: 236px;
+  }
+
+  .wide {
+    width: 220px;
+  }
+
+  .square {
+    width: 156px;
+  }
+}
+
+/* A body in three shades: skin, then head and knees, then muscles at rest. */
+.skin {
+  fill: color-mix(in oklab, currentColor 24%, var(--surface));
+}
+
+.detail {
+  fill: color-mix(in oklab, currentColor 31%, var(--surface));
+}
+
+.rest {
+  fill: color-mix(in oklab, currentColor 42%, var(--surface));
+}
+
+/* Fades in over the quiet body. Never animate a color-mix() fill here: it crashes the tab in Edge. */
+.lit {
+  fill: currentColor;
+  animation: warm 620ms var(--ease-out) calc(160ms + var(--i) * 22ms) backwards;
+}
+
+@keyframes warm {
+  from {
+    opacity: 0;
+  }
+}
+
+.lane,
+.run,
+.limb,
+.slice,
+.gauge,
+.tick,
+.before,
+.needle {
+  fill: none;
+  stroke: var(--quiet);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lane {
+  stroke-width: 6.5;
+}
+
+.run {
+  stroke: currentColor;
+  stroke-width: 6.5;
+  stroke-dasharray: var(--part) 200;
+  opacity: calc(1 - var(--i) * 0.1);
+  animation: draw 700ms var(--ease-out) calc(120ms + var(--i) * 110ms) backwards;
+}
+
+@keyframes draw {
+  from {
+    stroke-dasharray: 0 200;
+  }
+}
+
+.limb {
+  stroke-width: 9.5;
+}
+
+.wall {
+  stroke-width: 3;
+}
+
+.held {
+  stroke: currentColor;
+  stroke-dasharray: 100 200;
+  animation: draw 800ms var(--ease-out) 160ms backwards;
+}
+
+.plate {
+  fill: var(--quiet);
+}
+
+.slice {
+  stroke: currentColor;
+  stroke-width: 30;
+  stroke-linecap: butt;
+}
+
+.tick {
+  stroke-width: 2.4;
+}
+
+.before {
+  stroke: currentColor;
+  stroke-width: 2.4;
+  opacity: 0.55;
+}
+
+.needle {
+  stroke: currentColor;
+  stroke-width: 5;
+  transform-origin: 80px 88px;
+  animation: settle 800ms var(--ease-out) 160ms backwards;
+}
+
+@keyframes settle {
+  from {
+    transform: rotate(var(--from));
+  }
+}
+
+.hub {
+  fill: currentColor;
+}
+
+.gauge {
+  stroke-width: 15;
+}
+
+.gaugeOn {
+  stroke: currentColor;
+  stroke-dasharray: var(--part) 200;
+  animation: draw 800ms var(--ease-out) 160ms backwards;
+}

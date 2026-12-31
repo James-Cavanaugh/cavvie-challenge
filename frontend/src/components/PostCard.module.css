@@ -1,0 +1,633 @@
+.post {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  /* On a tinted card the badge steps back toward neutral, or its text would lose contrast. */
+  --badge-ground: color-mix(in oklab, var(--tint, var(--surface)) 4%, var(--surface));
+  /* The category colors the whole card, lightly enough that text keeps its contrast. */
+  background: color-mix(in oklab, var(--tint, var(--surface)) 14%, var(--surface));
+}
+
+@media (min-width: 768px) {
+  .post {
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+  }
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-right: calc(var(--space-2) * -1);
+}
+
+.headerText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.author {
+  font-weight: 700;
+  line-height: 1.2;
+  justify-self: start;
+}
+
+.author:hover,
+.nameLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+/* ---------- Headline and picture ---------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.heroText {
+  display: grid;
+  gap: var(--space-2);
+  align-self: stretch;
+  align-content: start;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-display-sm);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.routineNote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.caption {
+  color: var(--ink-secondary);
+  max-width: 65ch;
+}
+
+/* ---------- Stats ---------- */
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--space-3);
+  margin: auto 0 0;
+  padding-top: var(--space-2);
+}
+
+.lead {
+  flex: 1 0 100%;
+}
+
+.stat {
+  display: grid;
+  gap: 2px;
+  padding-right: var(--space-4);
+  margin-right: var(--space-4);
+  border-right: 1px solid color-mix(in oklab, var(--tint, var(--ink)) 24%, var(--surface));
+  min-width: 0;
+}
+
+.stat.lead {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lead .statLabel {
+  font-size: var(--text-label);
+  color: var(--ink-secondary);
+}
+
+.lead .statValue {
+  font-family: var(--font-display);
+  font-size: var(--text-display-lg);
+  font-weight: 700;
+  line-height: 0.95;
+  gap: 6px;
+}
+
+.lead .statValue :global(.num) {
+  font-family: inherit;
+}
+
+.lead .statUnit {
+  font-size: var(--text-display-sm);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.stat:last-child {
+  border-right: 0;
+  margin-right: 0;
+  padding-right: 0;
+}
+
+.statLabel {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.statValue {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  margin: 0;
+  font-size: var(--text-stat);
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.statUnit {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.lock {
+  align-self: center;
+  margin-left: 2px;
+  color: var(--ink-muted);
+}
+
+.trend {
+  align-self: center;
+  color: var(--ink-secondary);
+}
+
+/* ---------- Photo ---------- */
+
+.photo {
+  overflow: hidden;
+  margin-inline: calc(var(--space-4) * -1);
+  aspect-ratio: 4 / 3;
+  max-height: 420px;
+  background: var(--surface-raised);
+}
+
+.photo img,
+.photo svg,
+.photo > div {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 768px) {
+  .photo {
+    width: calc(100% + var(--space-5) * 2);
+    margin-inline: calc(var(--space-5) * -1);
+  }
+}
+
+/* ---------- Summary ---------- */
+
+.summary {
+  display: grid;
+  border-top: 1px solid color-mix(in oklab, var(--tint, var(--ink)) 18%, var(--surface));
+  padding-top: var(--space-2);
+}
+
+.summaryRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: var(--space-2);
+  min-height: 34px;
+  font-size: var(--text-sm);
+}
+
+.summaryRow:not(:has(.glyph)) {
+  grid-template-columns: 1fr auto;
+}
+
+.glyph {
+  display: grid;
+  place-items: center;
+  width: 22px;
+}
+
+.glyphWorkout {
+  color: var(--cat-workout);
+}
+
+.glyphStretch {
+  color: var(--cat-stretch);
+}
+
+.summaryName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.amount {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.summaryValue {
+  color: var(--ink-secondary);
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+
+.setList {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--space-3);
+  padding-bottom: var(--space-2);
+  color: var(--ink-muted);
+}
+
+.warmup {
+  color: var(--ink-muted);
+  opacity: 0.8;
+}
+
+.more {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.more a:hover {
+  color: var(--ink);
+}
+
+/* ---------- Milestone ---------- */
+
+/* An earned moment gets the full accent. Everything on it is set in the accent's own ink. */
+.milestone {
+  --ink: var(--on-volt);
+  --ink-secondary: color-mix(in oklab, var(--on-volt) 84%, var(--volt));
+  --ink-muted: var(--ink-secondary);
+  --volt-text: var(--on-volt);
+  --surface: color-mix(in oklab, var(--on-volt) 12%, var(--volt));
+  --surface-raised: var(--surface);
+  --surface-high: color-mix(in oklab, var(--on-volt) 20%, var(--volt));
+  --volt-soft-strong: color-mix(in oklab, var(--on-volt) 26%, var(--volt));
+  --line: var(--surface-high);
+  --line-strong: var(--on-volt);
+  background: var(--volt);
+  color: var(--ink);
+}
+
+.milestoneMain {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.medal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--on-volt);
+  color: var(--volt);
+}
+
+.milestoneText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.milestoneKicker {
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.nameLink {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.dot {
+  margin: 0 6px;
+}
+
+/* The only italic in the app: something was won. */
+.milestoneHeadline {
+  font-family: var(--font-display);
+  font-size: var(--text-display-md);
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.milestoneHeadline a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.milestoneDetail {
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+/* ---------- Reactions ---------- */
+
+.reactions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.reactionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: calc(var(--space-1) * -1);
+}
+
+.reactionPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: background-color var(--dur-fast) var(--ease-out);
+  position: relative;
+}
+
+/* Expand the hit area to 44px without growing the pill. */
+.pill::after {
+  content: "";
+  position: absolute;
+  inset: -6px -2px;
+}
+
+.pill:hover {
+  background: var(--surface-high);
+}
+
+.pillMine,
+.pillMine:hover {
+  background: var(--volt-soft-strong);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--volt-soft-strong);
+}
+
+.popped > span:first-child {
+  display: inline-block;
+  animation: pop var(--dur-slow) var(--ease-out);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  margin-right: calc(var(--space-2) * -1);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--tap);
+  height: var(--tap);
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.action:hover,
+.actionOpen {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.actionLabel:empty {
+  display: none;
+}
+
+.myEmoji {
+  display: inline-flex;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.myEmoji > span + span {
+  margin-left: -5px;
+}
+
+.picker {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  transform-origin: 85% 0;
+}
+
+.pickerEmoji {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  height: var(--tap);
+  max-width: 64px;
+  border-radius: var(--radius-pill);
+  font-size: 22px;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+}
+
+.pickerEmoji:hover {
+  background: var(--surface-high);
+  transform: translateY(-2px);
+}
+
+.pickerMine {
+  background: var(--volt-soft-strong);
+}
+
+.menu {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popped span:first-child {
+    animation: none;
+  }
+
+  .pickerEmoji:hover {
+    transform: none;
+  }
+}
+
+.confirmText {
+  color: var(--ink-secondary);
+  margin-bottom: var(--space-2);
+}
+
+/*
+ * The one authored moment: the post you just logged lands in the feed.
+ * It rises into place, then a Volt ring breathes out and fades, handing the
+ * card back to its resting state. Reduced motion zeroes the durations in tokens.css.
+ */
+.fresh {
+  position: relative;
+  animation: land var(--dur-slow) var(--ease-out) both;
+}
+
+.fresh::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--volt);
+  pointer-events: none;
+  animation: ring 1400ms var(--ease-out) 240ms both;
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+}
+
+@keyframes ring {
+  0% {
+    opacity: 1;
+    box-shadow: 0 0 0 2px var(--volt);
+  }
+  100% {
+    opacity: 0;
+    box-shadow: 0 0 0 10px var(--volt);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fresh,
+  .fresh::after {
+    animation: none;
+  }
+}
+
+.edited {
+  color: var(--ink-muted);
+}
+
+.pillCount {
+  display: inline-block;
+  animation: count-up var(--dur-base) var(--ease-out);
+}
+
+@keyframes count-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.burst {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  pointer-events: none;
+}
+
+.burst > span {
+  position: absolute;
+  font-size: 13px;
+  animation: burst 640ms var(--ease-out) both;
+}
+
+@keyframes burst {
+  from {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(0) scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-46px) scale(1.1);
+  }
+}
+
+.medal {
+  animation: medal-in 520ms var(--ease-out);
+}
+
+@keyframes medal-in {
+  from {
+    transform: scale(0.5) rotate(-30deg);
+  }
+}
+
+/* Comments opened in the feed. */
+.talkInner {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+/* The stats wrap here, so a hairline would end up beside nothing. */
+@media (max-width: 359px) {
+  .stat {
+    border-right: 0;
+    padding-right: 0;
+  }
+}

@@ -1,0 +1,452 @@
+.grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-areas: "week" "report" "heat" "weight" "lifts" "goals" "awards";
+}
+
+.withFood {
+  grid-template-areas: "week" "report" "heat" "weight" "lifts" "food" "goals" "awards";
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "week week"
+      "report weight"
+      "report lifts"
+      "heat lifts"
+      "goals goals"
+      "awards awards";
+    grid-template-rows: repeat(3, auto) 1fr repeat(2, auto);
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .withFood {
+    grid-template-areas:
+      "week week"
+      "report weight"
+      "report lifts"
+      "heat lifts"
+      "food food"
+      "goals goals"
+      "awards awards";
+    grid-template-rows: repeat(3, auto) 1fr repeat(3, auto);
+  }
+}
+
+.week {
+  grid-area: week;
+}
+.report {
+  grid-area: report;
+}
+.heat {
+  grid-area: heat;
+}
+.weight {
+  grid-area: weight;
+}
+.lifts {
+  grid-area: lifts;
+}
+.food {
+  grid-area: food;
+}
+.goals {
+  grid-area: goals;
+}
+.awards {
+  grid-area: awards;
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .grid {
+    gap: var(--space-2);
+  }
+
+  .panel {
+    margin-inline: calc(var(--space-4) * -1);
+    border-radius: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .panel {
+    padding: var(--space-5);
+  }
+}
+
+.panelHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.panelTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.count {
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.periodToggle {
+  min-width: 180px;
+}
+
+/* ---------- Week ---------- */
+
+/* No box: this one opens the page. */
+.week {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--space-5) var(--space-10);
+  align-content: end;
+  align-items: end;
+  min-height: 300px;
+  padding-block: var(--space-6) var(--space-3);
+}
+
+@media (min-width: 900px) {
+  .week {
+    grid-template-columns: auto minmax(320px, 440px);
+    justify-content: space-between;
+    min-height: 340px;
+    padding-bottom: var(--space-6);
+  }
+}
+
+.weekLead {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.weekNumber {
+  font-size: var(--text-display-xl);
+  line-height: 0.74;
+}
+
+.weekTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-display-md);
+}
+
+.weekTitle svg {
+  color: var(--ember);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0 calc(var(--space-4) * -1);
+  z-index: -1;
+  width: calc(100% + var(--space-4) * 2);
+  max-width: none;
+  height: 100%;
+  animation: rise-in 700ms var(--ease-out);
+  mask-image: linear-gradient(to right, transparent, #000 9% 91%, transparent), linear-gradient(#000 45%, transparent);
+  mask-composite: intersect;
+}
+
+.backdropFill {
+  fill: var(--volt);
+  opacity: 0.1;
+}
+
+.backdropLine {
+  fill: none;
+  stroke: var(--volt-text);
+  stroke-width: 2.5;
+  opacity: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.backdropKey {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.tintWeight {
+  background: color-mix(in oklab, var(--cat-weight) 14%, var(--surface));
+}
+
+.tintLifts {
+  background: color-mix(in oklab, var(--cat-workout) 14%, var(--surface));
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-2);
+}
+
+.day {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.dayName {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.dayDot {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 44px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--on-volt);
+}
+
+.dayOn .dayDot {
+  background: var(--volt);
+  animation: pop 420ms var(--ease-out) calc(var(--i, 0) * 45ms) backwards;
+}
+
+.today .dayName {
+  color: var(--ink);
+}
+
+.today .dayDot {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--ink-secondary);
+}
+
+.weekNote {
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+/* ---------- Report ---------- */
+
+.reportBody {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.headline {
+  font-size: var(--text-body);
+  color: var(--ink-secondary);
+  max-width: 52ch;
+}
+
+.headline strong {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: var(--text-title);
+}
+
+.reportTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.reportTable tr + tr {
+  border-top: 1px solid var(--line);
+}
+
+.reportTable th,
+.reportTable td {
+  height: 48px;
+  padding: 0;
+}
+
+.reportTable th {
+  font-weight: 500;
+  text-align: left;
+  color: var(--ink-secondary);
+}
+
+.reportTable td {
+  text-align: right;
+  font-size: var(--text-headline);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.unit {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.reportTable td.delta {
+  width: 76px;
+  font-size: var(--text-body);
+  color: var(--ink-muted);
+}
+
+.delta svg {
+  display: inline-block;
+  margin-right: 3px;
+  vertical-align: -1px;
+}
+
+.reportTable td.deltaUp {
+  color: var(--volt-text);
+}
+
+/* ---------- Charts ---------- */
+
+.chartMeta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px var(--space-2);
+  margin-top: 2px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.big {
+  font-family: var(--font-display);
+  font-size: var(--text-display-lg);
+  font-weight: 700;
+  line-height: 0.95;
+  color: var(--ink);
+}
+
+.chartDelta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.pr {
+  animation: pop 460ms var(--ease-out);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--volt);
+  color: var(--on-volt);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.chart {
+  height: 220px;
+  margin-inline: calc(var(--space-2) * -1);
+}
+
+.chart :global(.recharts-surface) {
+  overflow: visible;
+}
+
+.chart :global(.recharts-wrapper:focus:not(:focus-visible)),
+.chart :global(.recharts-surface:focus:not(:focus-visible)) {
+  outline: none;
+}
+
+.tooltip {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-high);
+  box-shadow: var(--shadow-float);
+}
+
+.tooltipDate {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.tooltipValue {
+  font-size: var(--text-title);
+  font-weight: 600;
+}
+
+.tableWrap {
+  max-height: 220px;
+  overflow-y: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.dataTable th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-raised);
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  font-weight: 700;
+}
+
+.dataTable td {
+  padding: 6px var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.panelLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.panelLink:hover {
+  color: var(--ink);
+}
+
+.dayRest .dayDot {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.reportFoot {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+@media (min-width: 900px) {
+  .heat {
+    align-self: stretch;
+    align-content: start;
+  }
+
+  .goals ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-8);
+  }
+}

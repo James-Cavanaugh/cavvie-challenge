@@ -1,0 +1,37 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding: calc(var(--safe-top) + var(--space-2)) var(--space-4) var(--space-2);
+  background: var(--volt-surface);
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+
+.text {
+  flex: 1 1 24ch;
+  text-wrap: pretty;
+}
+
+/* Phones: one short strip. Starting over is in Settings there. */
+@media (max-width: 599px) {
+  .bar {
+    flex-wrap: nowrap;
+  }
+
+  .text {
+    flex-basis: 0;
+  }
+
+  .actions > :first-child {
+    display: none;
+  }
+}
+
+.actions {
+  flex: none;
+  display: flex;
+  gap: var(--space-2);
+}

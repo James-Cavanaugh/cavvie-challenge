@@ -1,0 +1,39 @@
+# Dependencies and builds
+node_modules/
+dist/
+dist-artifact/
+*.tsbuildinfo
+
+# Secrets and data
+.env
+.env.*
+!.env.example
+!.env.artifact
+instance/
+*.db
+*.log
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Screenshots made while testing, and other apps' screens kept for reference.
+# The README's own pictures are in docs/images.
+/screenshots/
+/frontend/screenshots/
+/references/
+
+# Local tool state
+.playwright/
+.playwright-cli/
+.impeccable/
+.idea/
+.vscode/
+.DS_Store
+
+# AI tool add-ons, installed per computer (skills-lock.json lists them)
+.agents/
+.claude/
+.codex/

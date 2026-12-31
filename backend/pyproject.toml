@@ -1,0 +1,14 @@
+[project]
+name = "cavvie"
+version = "1.0.0"
+requires-python = ">=3.11"
+
+[tool.pytest]
+testpaths = ["tests"]
+strict = true
+filterwarnings = [
+    "error::DeprecationWarning",
+    # Flask-Login 0.6.3 calls datetime.utcnow() when it sets the remember-me
+    # cookie (deprecated in Python 3.12): library code, so ignore it for that module only.
+    'ignore:datetime\.datetime\.utcnow\(\) is deprecated:DeprecationWarning:flask_login\.login_manager',
+]

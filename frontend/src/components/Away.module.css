@@ -1,0 +1,110 @@
+.card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--ember) 12%, var(--surface));
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-display-sm);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.note {
+  max-width: 60ch;
+  margin-top: calc(var(--space-2) * -1);
+  color: var(--ink-secondary);
+}
+
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--space-3) var(--space-6);
+}
+
+.person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.who {
+  display: grid;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.name:hover {
+  text-decoration: underline;
+}
+
+.meta {
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.wavers {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.stack {
+  display: flex;
+  flex: none;
+}
+
+.stack > * + * {
+  margin-left: -10px;
+}
+
+.phone {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--volt);
+  color: var(--on-volt);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.phoneForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.phoneForm > :first-child {
+  flex: 1 1 220px;
+}
+
+/* Beside the field, level with its box. */
+@media (min-width: 480px) {
+  .phoneForm > button {
+    margin-top: 26px;
+  }
+}

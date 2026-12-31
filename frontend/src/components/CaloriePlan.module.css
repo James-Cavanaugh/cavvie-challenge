@@ -1,0 +1,135 @@
+.plan {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-3) 0;
+}
+
+.result {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.target {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.target span {
+  font-size: 2.5rem;
+  line-height: 1.1;
+}
+
+.basis,
+.note,
+.fine {
+  max-width: 62ch;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+  text-wrap: pretty;
+}
+
+.fine {
+  color: var(--ink-muted);
+}
+
+.weigh {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  font-weight: 600;
+  color: var(--volt-text);
+}
+
+.fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.fieldset > legend.legend {
+  margin-bottom: var(--space-2);
+}
+
+.amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.pace {
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.pair input {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .about {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+}
+
+.macros,
+.split {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.split {
+  padding-bottom: var(--space-3);
+  animation: fade-in var(--dur-base) var(--ease-out);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.grams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-8);
+  margin: 0;
+}
+
+.grams dt {
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.grams dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}

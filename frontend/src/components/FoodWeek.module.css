@@ -1,0 +1,102 @@
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.note {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-5) var(--space-8);
+}
+
+@media (min-width: 640px) {
+  .rows {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.macro {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.macro figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.label {
+  font-weight: 600;
+}
+
+.value {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.value strong {
+  font-size: var(--text-section);
+  color: var(--ink);
+}
+
+.bars {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  height: 72px;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line-strong);
+  list-style: none;
+}
+
+/* The daily target. */
+.line {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px dashed var(--ink-muted);
+}
+
+.day {
+  display: flex;
+  align-items: flex-end;
+  min-height: 0;
+}
+
+.bar {
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  background: var(--c);
+  opacity: 0.6;
+}
+
+.today .bar {
+  opacity: 1;
+}
+
+.names {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: calc(var(--space-2) * -1);
+  font-size: var(--text-xs);
+  text-align: center;
+  color: var(--ink-muted);
+}
