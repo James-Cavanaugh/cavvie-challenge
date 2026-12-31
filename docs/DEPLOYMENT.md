@@ -2,27 +2,30 @@
 
 ## Deploy on Railway
 
-The repo root has a `Dockerfile` (builds the frontend, then runs Flask with gunicorn) and
-`railway.toml` (health check at `/api/health`).
+Live at https://cavvie-challenge.up.railway.app. Every push to `main` builds the `Dockerfile` (the frontend, then
+Flask with gunicorn) and goes live once `/api/health` answers. If the check fails, the old version stays up.
 
-1. Create a project from this repo and add a **PostgreSQL** database.
-2. Add a **Bucket** for photos and backups. Railway's disk is wiped on every deploy, so
-   without a bucket photos and backups are lost; the app logs a warning at start-up when
-   it runs on Railway without one.
-3. Set these variables on the app service:
+The project (app, PostgreSQL and the photo bucket) is described in
+[`.railway/railway.ts`](../.railway/railway.ts). Pushing doesn't apply changes to that file. Do that yourself:
 
-   | Variable | Value |
-   | --- | --- |
-   | `FLASK_SECRET_KEY` | 64 random hex characters: `python -c "import secrets; print(secrets.token_hex())"` |
-   | `FLASK_SQLALCHEMY_DATABASE_URI` | `${{Postgres.DATABASE_URL}}` |
-   | `FLASK_SESSION_COOKIE_SECURE` | `true` |
-   | `FLASK_REMEMBER_COOKIE_SECURE` | `true` |
-   | `FLASK_PROXY_FIX` | `1` |
-   | `FLASK_S3_BUCKET`, `FLASK_S3_ENDPOINT_URL`, `FLASK_S3_ACCESS_KEY_ID`, `FLASK_S3_SECRET_ACCESS_KEY` | from the bucket's credentials |
-   | `FLASK_VAPID_PUBLIC_KEY`, `FLASK_VAPID_PRIVATE_KEY`, `FLASK_VAPID_SUBJECT` | for phone notifications: run `flask vapid-keys` once and paste its output. The subject is a `mailto:` address push services can reach. Never change the keys afterwards, or every device has to turn notifications on again. |
+```bash
+npm install             # once, in the repository root
+railway config plan     # shows what would change
+railway config apply
+```
 
-4. Deploy. Each start runs `flask db upgrade` and the library seed before gunicorn.
-5. Create the first admin from the service shell: `flask create-admin yourname`.
+Secrets are never in the file. They are stored in Railway:
+
+| Variable | Value |
+| --- | --- |
+| `FLASK_SECRET_KEY` | 64 random hex characters: `python -c "import secrets; print(secrets.token_hex())"` |
+| `FLASK_VAPID_PUBLIC_KEY`, `FLASK_VAPID_PRIVATE_KEY` | for phone notifications: from `flask vapid-keys`. Never change them afterwards, or every device has to turn notifications on again. |
+
+Each start runs `flask db upgrade` and the library seed before gunicorn. Railway wipes the app's own disk on every
+deploy, so photos and backups go to the bucket.
+
+**The first account** becomes the admin. Sign-up always needs an invite code, so make one with
+`railway ssh --service web -- flask create-invite` and use it at `/join`.
 
 **Reminders:** add a second cron service on the same image, every hour (`0 * * * *`), with
 the command `flask send-reminders`. It creates each member's evening "nothing logged yet"

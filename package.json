@@ -1,5 +1,8 @@
 {
   "dependencies": {
     "motion": "^15.0.4"
+  },
+  "devDependencies": {
+    "railway": "^3.26.0"
   }
 }
