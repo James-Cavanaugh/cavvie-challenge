@@ -2,6 +2,7 @@
 
 import sqlite3
 
+from flask import current_app, request
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_login import LoginManager
@@ -42,5 +43,12 @@ migrate = Migrate()
 csrf = CSRFProtect()
 login_manager = LoginManager()
 # Limits are declared per route (auth only); storage comes from RATELIMIT_STORAGE_URI.
-limiter = Limiter(key_func=get_remote_address, default_limits=[])
+def client_address() -> str:
+    """Who a rate limit counts. Behind Railway's edge the last proxy address changes from request to
+    request, so the limits would never add up. CLIENT_IP_HEADER names the header with the visitor's own."""
+    header = current_app.config.get("CLIENT_IP_HEADER")
+    return (request.headers.get(header) if header else None) or get_remote_address()
+
+
+limiter = Limiter(key_func=client_address, default_limits=[])
 socketio = SocketIO()

@@ -28,6 +28,7 @@ export default defineRailway(() => {
       FLASK_SESSION_COOKIE_SECURE: "true",
       FLASK_REMEMBER_COOKIE_SECURE: "true",
       FLASK_PROXY_FIX: "1",
+      FLASK_CLIENT_IP_HEADER: "X-Real-IP",
       PORT: "8000",
       // Secrets are set in Railway. preserve() keeps them out of this file.
       FLASK_SECRET_KEY: preserve(),

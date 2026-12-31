@@ -94,7 +94,7 @@ def login():
 
 
 @bp.post("/signup")
-@limiter.limit("5 per hour; 20 per day")
+@limiter.limit("20 per hour; 60 per day")  # a whole family may join from one network
 def signup():
     data = SignupIn.model_validate(request.get_json())
     now = utcnow()

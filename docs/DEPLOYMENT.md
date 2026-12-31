@@ -53,7 +53,7 @@ for both (`FLASK_RATELIMIT_STORAGE_URI` and a Socket.IO message queue).
 - Passwords: Argon2id, 10+ characters, common and username-based passwords refused.
   Unknown usernames take as long as wrong passwords.
 - Login: 8 tries a minute and 40 an hour per IP, plus 10 per 15 minutes per username.
-  Sign-up: 5 an hour per IP. Invite codes are stored only as SHA-256 hashes.
+  Sign-up: 20 an hour per IP. Invite codes are stored only as SHA-256 hashes.
 - Sessions: HttpOnly, SameSite=Lax cookies (Secure in production); "keep me signed in"
   lasts 60 days. Changing a password, an admin reset, or "sign out everywhere"
   revokes every other session.

@@ -66,6 +66,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
         RATELIMIT_STORAGE_URI="memory://",
         RATELIMIT_HEADERS_ENABLED=True,
         PROXY_FIX=0,  # number of trusted proxies in front of the app (Railway: 1)
+        CLIENT_IP_HEADER=None,  # header the host puts the visitor's address in (Railway: X-Real-IP)
         FRONTEND_DIST=str(DEFAULT_FRONTEND_DIST),
         SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True},
     )

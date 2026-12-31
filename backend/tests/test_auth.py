@@ -160,6 +160,20 @@ def test_login_is_rate_limited_per_ip(make_user, api):
     assert statuses[8] == 429
 
 
+@pytest.mark.config(RATELIMIT_ENABLED=True, CLIENT_IP_HEADER="X-Real-IP")
+def test_limits_follow_the_visitor_not_the_proxy(make_user, api):
+    def attempt(i, visitor):
+        return api.post(
+            "/api/auth/login",
+            json={"username": f"nobody{i}", "password": "wrong password"},
+            environ_base={"REMOTE_ADDR": f"10.0.0.{i}"},
+            headers={"X-Real-IP": visitor},
+        ).status_code
+
+    assert [attempt(i, "203.0.113.7") for i in range(9)] == [401] * 8 + [429]
+    assert attempt(9, "203.0.113.8") == 401
+
+
 @pytest.mark.config(RATELIMIT_ENABLED=True)
 def test_login_is_rate_limited_per_username_across_ips(make_user, api):
     make_user("sam")
@@ -177,5 +191,6 @@ def test_login_is_rate_limited_per_username_across_ips(make_user, api):
 
 @pytest.mark.config(RATELIMIT_ENABLED=True)
 def test_signup_is_rate_limited(api, invite):
-    statuses = [signup(api, invite, username=f"user{i}").status_code for i in range(7)]
+    statuses = [signup(api, invite, username=f"user{i}").status_code for i in range(21)]
+    assert 429 not in statuses[:20]
     assert statuses[-1] == 429
