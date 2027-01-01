@@ -180,7 +180,7 @@ await step("admin: create invite", async () => {
   await page.goto(BASE + "/admin");
   await page.getByRole("radio", { name: "Invites" }).click();
   await page.getByRole("button", { name: "Create invite" }).click();
-  const code = page.locator("code").first();
+  const code = page.getByLabel("Invite code", { exact: true });
   await code.waitFor();
   inviteCode = (await code.textContent()).trim();
   await shot("13-admin");
@@ -230,9 +230,9 @@ await step("sign out", async () => {
 
 await step("sign up with invite", async () => {
   if (!inviteCode) throw new Error("no invite code from admin step");
-  await page.getByRole("button", { name: "Create your account" }).click();
+  await page.goto(`${BASE}/join#${inviteCode}`);
   const handle = `e2e${Date.now().toString(36).slice(-6)}`;
-  await page.getByLabel("Invite code").fill(inviteCode);
+  if ((await page.getByLabel("Invite code").inputValue()) !== inviteCode) throw new Error("the invite link did not fill in the code");
   await page.getByLabel("Your name").fill("Test Member");
   await page.getByLabel("Username").fill(handle);
   await page.getByLabel("Phone number").fill("(312) 555-0142");

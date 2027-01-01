@@ -8,6 +8,7 @@ import { AppShell } from "./components/AppShell";
 import { TooltipLayer } from "./motion/Tooltip";
 import { AmbientLayer } from "./ambient/AmbientLayer";
 import { CelebrationLayer } from "./motion/Celebration";
+import { codeFromHash } from "./lib/invite";
 import { MotionProvider } from "./motion/MotionProvider";
 import Feed from "./screens/Feed";
 
@@ -114,10 +115,22 @@ function RouteEffects() {
 
 function SignedOut() {
   const [mode, setMode] = useState<"login" | "signup">(() => (window.location.pathname.startsWith("/join") ? "signup" : "login"));
+  const [code, setCode] = useState(() => codeFromHash(window.location.hash));
+  useEffect(() => {
+    // An invite link opened in a tab that is already on /join changes only the "#", without a reload.
+    const arrived = () => {
+      const next = codeFromHash(window.location.hash);
+      if (!next) return;
+      setCode(next);
+      setMode("signup");
+    };
+    window.addEventListener("hashchange", arrived);
+    return () => window.removeEventListener("hashchange", arrived);
+  }, []);
   useEffect(() => {
     document.title = mode === "login" ? "Sign in · Cavvie Challenge" : "Join · Cavvie Challenge";
   }, [mode]);
-  return mode === "login" ? <LoginScreen onSignup={() => setMode("signup")} /> : <SignupScreen onLogin={() => setMode("login")} />;
+  return mode === "login" ? <LoginScreen onSignup={() => setMode("signup")} /> : <SignupScreen key={code} code={code} onLogin={() => setMode("login")} />;
 }
 
 /** Fetches the remaining screens one at a time, between other work. A failed one is fetched again when opened. */

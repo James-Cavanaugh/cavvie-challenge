@@ -170,6 +170,13 @@
   overflow-wrap: anywhere;
 }
 
+.code.link {
+  min-width: 0;
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
 .libBar {
   display: flex;
   flex-wrap: wrap;

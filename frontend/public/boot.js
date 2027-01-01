@@ -2,7 +2,7 @@
 (function () {
   try {
     // The public preview keeps its own look (src/preview/mode.ts).
-    var preview = /^\/preview\/?$/.test(location.pathname) || sessionStorage.getItem("cavvie:preview-tab") === "1";
+    var preview = /^\/preview\/?$/.test(location.pathname) || (sessionStorage.getItem("cavvie:preview-tab") === "1" && !/^\/join/.test(location.pathname));
     var saved = JSON.parse(localStorage.getItem(preview ? "cavvie:preview:appearance-boot" : "cavvie:appearance-boot") || "null");
     if (!saved) return;
     var root = document.documentElement;

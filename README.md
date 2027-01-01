@@ -119,8 +119,8 @@ demo password; to choose it yourself, run
 
 Sign-up needs an invite code and a phone number. Signed-in members see each other's numbers, and
 the feed offers to text anyone who hasn't checked in for 3 days. Admins create codes under **Admin → Invites** (or
-`flask create-invite` from `backend/`). Each code is shown once, so copy it then.
-New members sign up at `/join`. The very first account on an empty database becomes the admin.
+`flask create-invite` from `backend/`). Each one is shown once, so copy it then.
+The invite link (`/join#CODE`) opens sign-up with the code filled in; `/join` alone asks for it. The very first account on an empty database becomes the admin.
 
 ## More
 

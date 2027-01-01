@@ -22,6 +22,8 @@ function detect(): boolean {
       sessionStorage.setItem(FLAG, "1");
       sessionStorage.setItem(SETUP, "1"); // each visit starts with the setup questions, as sign-up does
     }
+    // An invite link leaves the preview: sign-up needs the real server.
+    if (window.location.pathname.startsWith("/join")) sessionStorage.removeItem(FLAG);
     if (sessionStorage.getItem(FLAG) !== "1") return false;
   } catch {
     // Storage is blocked: the preview still works, and ends when the tab reloads.

@@ -114,9 +114,9 @@ export function LoginScreen({ onSignup }: { onSignup: () => void }) {
   );
 }
 
-export function SignupScreen({ onLogin }: { onLogin: () => void }) {
+export function SignupScreen({ code, onLogin }: { /** From an invite link; "" without one. */ code: string; onLogin: () => void }) {
   const { signup } = useAuth();
-  const [form, setForm] = useState({ displayName: "", username: "", password: "", passwordConfirm: "", inviteCode: "", phone: "" });
+  const [form, setForm] = useState({ displayName: "", username: "", password: "", passwordConfirm: "", inviteCode: code, phone: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -155,7 +155,7 @@ export function SignupScreen({ onLogin }: { onLogin: () => void }) {
   return (
     <AuthFrame
       title="Join the group"
-      intro="Cavvie Challenge is invite-only. Use the code someone in the group sent you."
+      intro={code ? "You’re invited. Your code is filled in, so add your details and you’re set." : "Cavvie Challenge is invite-only. Use the code someone in the group sent you."}
       foot={
         <p>
           Already have an account?{" "}

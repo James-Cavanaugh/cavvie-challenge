@@ -15,6 +15,7 @@ import { findExercises, findFoods, findStretches } from "../lib/search";
 import { Sheet } from "../components/Sheet";
 import { useToast } from "../components/Toast";
 import { Avatar, Button, EmptyState, Field, IconButton, Segmented, Select, TextArea, Toggle } from "../components/ui";
+import { inviteLink } from "../lib/invite";
 import { cx, fmt, relativeTime } from "../lib/util";
 import s from "./Admin.module.css";
 
@@ -271,11 +272,11 @@ function Members({ accounts, reload }: { accounts: Account[]; reload: () => void
   );
 }
 
-function CopyBox({ value, label }: { value: string; label: string }) {
+function CopyBox({ value, label, link }: { value: string; label: string; link?: boolean }) {
   const toast = useToast();
   return (
     <div className={s.copyBox}>
-      <code className={cx(s.code, "num")} aria-label={label}>
+      <code className={cx(s.code, link ? s.link : "num")} aria-label={label}>
         {value}
       </code>
       <IconButton
@@ -328,13 +329,11 @@ function Invites({ invites, reload }: { invites: Invite[]; reload: () => void })
       })
       .catch((err) => toast(errorMessage(err)));
 
-  const joinUrl = `${window.location.origin}/join`;
-
   return (
     <div className={s.stack}>
       <section className={s.card} aria-labelledby="new-invite">
         <h2 id="new-invite" className={s.cardTitle}>
-          New invite code
+          New invite
         </h2>
         <div className={s.formGrid}>
           <Field label="Who it’s for (optional)" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Aunt Rosa" maxLength={80} />
@@ -367,8 +366,10 @@ function Invites({ invites, reload }: { invites: Invite[]; reload: () => void })
         {created && (
           <div className={s.created} role="status">
             <p>
-              Send this code with the sign-up link <strong>{joinUrl}</strong>. Only a hash is stored, so this is the only time it’s shown.
+              Send this link. It opens sign-up with the code filled in. Copy it now, because it’s only shown once.
             </p>
+            <CopyBox value={inviteLink(created)} label="Invite link" link />
+            <p>Or send just the code:</p>
             <CopyBox value={created} label="Invite code" />
           </div>
         )}
