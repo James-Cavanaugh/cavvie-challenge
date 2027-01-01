@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Eye, EyeOff, KeyRound, Play, LogIn, ShieldCheck, UserPlus } from "lucide-react";
 import { Logo } from "../components/AppShell";
 import { Button, Field, IconButton, Toggle } from "../components/ui";
+import { PASSWORD_HINT, PASSWORD_MIN, PASSWORD_SHORT } from "../lib/password";
 import { PHONE_ERROR, cleanPhone } from "../lib/phone";
 import { useAuth } from "../state/auth";
 import { ApiError, errorMessage } from "../lib/api";
@@ -130,7 +131,7 @@ export function SignupScreen({ code, onLogin }: { /** From an invite link; "" wi
     if (!form.displayName.trim()) missing.displayName = "What should the group call you?";
     if (!/^[a-z0-9_]{3,24}$/.test(form.username.trim().toLowerCase())) missing.username = "3–24 lowercase letters, numbers or underscores.";
     if (!cleanPhone(form.phone)) missing.phone = PHONE_ERROR;
-    if (form.password.length < 10) missing.password = "Use at least 10 characters.";
+    if (form.password.length < PASSWORD_MIN) missing.password = PASSWORD_SHORT;
     if (form.password !== form.passwordConfirm) missing.passwordConfirm = "The two passwords don’t match.";
     setFieldErrors(missing);
     if (Object.keys(missing).length) return setError(null);
@@ -201,7 +202,7 @@ export function SignupScreen({ code, onLogin }: { /** From an invite link; "" wi
           hint="Everyone in the group can see it, so they can text you if you go quiet for 3 days."
           error={fieldErrors.phone}
         />
-        <PasswordField label="Password" value={form.password} onChange={set("password")} autoComplete="new-password" hint="At least 10 characters. A short phrase is easy to remember and hard to guess." error={fieldErrors.password} />
+        <PasswordField label="Password" value={form.password} onChange={set("password")} autoComplete="new-password" hint={`${PASSWORD_HINT} A short phrase is easy to remember and hard to guess.`} error={fieldErrors.password} />
         <PasswordField label="Password again" value={form.passwordConfirm} onChange={set("passwordConfirm")} autoComplete="new-password" error={fieldErrors.passwordConfirm ?? (mismatch ? "Doesn’t match yet." : undefined)} />
         <FormError message={error} />
         <Button type="submit" variant="primary" size="lg" block icon={UserPlus} disabled={busy}>
@@ -222,7 +223,7 @@ export function ChangePasswordScreen({ forced }: { forced?: boolean }) {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (next.length < 10) return setError("Use at least 10 characters.");
+    if (next.length < PASSWORD_MIN) return setError(PASSWORD_SHORT);
     if (next !== confirm) return setError("The two new passwords don’t match.");
     setBusy(true);
     setError(null);
@@ -251,7 +252,7 @@ export function ChangePasswordScreen({ forced }: { forced?: boolean }) {
     >
       <form className={s.form} onSubmit={submit} noValidate>
         <PasswordField label={forced ? "Temporary password" : "Current password"} value={current} onChange={setCurrent} autoComplete="current-password" />
-        <PasswordField label="New password" value={next} onChange={setNext} autoComplete="new-password" hint="At least 10 characters." />
+        <PasswordField label="New password" value={next} onChange={setNext} autoComplete="new-password" hint={PASSWORD_HINT} />
         <PasswordField label="New password again" value={confirm} onChange={setConfirm} autoComplete="new-password" />
         <FormError message={error} />
         <Button type="submit" variant="primary" size="lg" block icon={forced ? ShieldCheck : KeyRound} disabled={busy}>

@@ -70,9 +70,11 @@ def test_signup_rejects_revoked_and_used_up_invites(app, api, invite):
 
 def test_signup_password_rules(api, invite):
     assert signup(api, invite, passwordConfirm="something else entirely").status_code == 422
-    assert signup(api, invite, password="short", passwordConfirm="short").status_code == 422
+    for refused in ("7 chars", "Password", "sunshine"):  # one too short, two too easy
+        assert signup(api, invite, password=refused, passwordConfirm=refused).status_code == 422
     weak = signup(api, invite, password="newbie-is-me-123", passwordConfirm="newbie-is-me-123")
     assert weak.status_code == 422 and "username" in weak.get_json()["message"]
+    assert signup(api, invite, password="blue owl", passwordConfirm="blue owl").status_code == 201  # exactly 8
 
 
 def test_signup_username_rules(api, invite, make_user):

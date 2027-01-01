@@ -6,6 +6,7 @@ import { useStore } from "../state/store";
 import { useAuth } from "../state/auth";
 import { errorMessage } from "../lib/api";
 import { isInstalled } from "../lib/install";
+import { PASSWORD_HINT, PASSWORD_MIN, PASSWORD_SHORT } from "../lib/password";
 import { HOURS, NOTIFY, PRIVACY, timeZones } from "../lib/settings";
 import { PREVIEW } from "../preview/mode";
 import { StartOver } from "../preview/PreviewBar";
@@ -188,7 +189,7 @@ function PasswordSheet({ open, onClose }: { open: boolean; onClose: () => void }
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (next.length < 10) return setError("Use at least 10 characters.");
+    if (next.length < PASSWORD_MIN) return setError(PASSWORD_SHORT);
     if (next !== confirm) return setError("The two new passwords don’t match.");
     setBusy(true);
     setError(null);
@@ -210,7 +211,7 @@ function PasswordSheet({ open, onClose }: { open: boolean; onClose: () => void }
     <Sheet open={open} onClose={onClose} title="Change password">
       <form className={s.passwordForm} onSubmit={submit} noValidate>
         <Field label="Current password" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} maxLength={256} />
-        <Field label="New password" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} hint="At least 10 characters." maxLength={256} />
+        <Field label="New password" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} hint={PASSWORD_HINT} maxLength={256} />
         <Field label="New password again" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} maxLength={256} />
         {error && (
           <p className={s.error} role="alert">

@@ -16,11 +16,17 @@ _hasher = PasswordHasher()
 # Verified against when the username does not exist, so a miss costs the same time as a hit.
 _DUMMY_HASH = _hasher.hash(secrets.token_urlsafe(16))
 
-PASSWORD_MIN = 10
+PASSWORD_MIN = 8  # the forms say so too: frontend/src/lib/password.ts
 PASSWORD_MAX = 256
 
 # The most common passwords that still meet the length rule. Not exhaustive; length does most of the work.
 _COMMON = {
+    "password", "password1", "passw0rd", "p@ssw0rd", "p@ssword", "12345678", "123456789", "87654321", "987654321",
+    "qwertyui", "qwerty12", "qwerty123", "1q2w3e4r", "1qaz2wsx", "q1w2e3r4", "asdfghjk", "asdfghjkl", "zaq12wsx",
+    "iloveyou", "iloveyou1", "sunshine", "princess", "football", "football1", "baseball", "baseball1", "superman",
+    "trustno1", "welcome1", "letmein1", "abcd1234", "abc12345", "a1b2c3d4", "starwars", "whatever", "computer",
+    "michelle", "jennifer", "corvette", "mercedes", "liverpool", "charlie1", "monkey123", "admin123", "changeme",
+    "dragon123", "shadow123", "master123", "pokemon1", "basketball", "test1234", "internet",
     "password123", "password1234", "1234567890", "qwertyuiop", "iloveyou12", "letmein123",
     "welcome123", "abc1234567", "passw0rd123", "football123", "baseball123", "qwerty1234",
     "1q2w3e4r5t", "changeme123", "trustno1234", "1234512345", "0987654321", "1111111111",
