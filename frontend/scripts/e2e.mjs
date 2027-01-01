@@ -268,7 +268,9 @@ await step("sign up with invite", async () => {
   await heading("What should we tell you about?");
   await next.click();
   await heading("Make it yours");
-  await page.getByRole("button", { name: "Finish" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await heading("Put Cavvie on your phone");
+  await next.click();
   await heading("You’re all set");
   await page.getByRole("button", { name: "Open the app" }).click();
   await page.locator("article").first().waitFor({ timeout: 15000 });

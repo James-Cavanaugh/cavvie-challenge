@@ -5,12 +5,14 @@ import type { NotifySettings, PrivacySettings } from "../data/types";
 import { useStore } from "../state/store";
 import { useAuth } from "../state/auth";
 import { errorMessage } from "../lib/api";
+import { isInstalled } from "../lib/install";
 import { HOURS, NOTIFY, PRIVACY, timeZones } from "../lib/settings";
 import { PREVIEW } from "../preview/mode";
 import { StartOver } from "../preview/PreviewBar";
 import { TopBar } from "../components/AppShell";
 import { CaloriePlan, MacroSettings } from "../components/CaloriePlan";
 import { DevicePush } from "../components/DevicePush";
+import { InstallGuide } from "../components/InstallGuide";
 import { RestTimerSettings } from "../components/RestTimerSettings";
 import { Sheet } from "../components/Sheet";
 import { useToast } from "../components/Toast";
@@ -91,6 +93,14 @@ export default function Settings() {
             </div>
           )}
         </Section>
+
+        {!isInstalled() && (
+          <Section id="install" title="Cavvie on your home screen" intro="Open it like any other app, with no browser.">
+            <div className={s.row}>
+              <InstallGuide />
+            </div>
+          </Section>
+        )}
 
         <Section id="food" title="Calories and macros" intro="Pick how fast you want to lose or gain. Your daily target follows from your height and latest weigh-in.">
           <CaloriePlan />

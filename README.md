@@ -66,7 +66,7 @@ It is designed for phones first and installs like an app.
   rest days are shown. The API enforces it everywhere: posts, goal numbers, reports, meal items.
   Weigh-ins are always shared. Ones logged as private before that changed stay hidden.
 - **Setup:** after sign-up, five short pages ask for height, birth year, sex, activity, eating goal,
-  notifications and the look of the app. It can be skipped, and Settings has every answer and a button to go through it again.
+  notifications and the look of the app, and a sixth shows how to put it on the home screen. It can be skipped, and Settings has every answer and a button to go through it again.
 - **Preview:** a button on the sign-in page opens the app as Sam, in a made-up group, without an
   account. Each visit starts with the same setup pages. It runs entirely in the browser and never calls the API. Changes are kept in that
   browser only, and "Start over" erases them.

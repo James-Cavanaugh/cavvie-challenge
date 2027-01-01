@@ -1,4 +1,5 @@
 import { api } from "./api";
+import { isInstalled, thisDevice } from "./install";
 
 /** Web Push on this device: the installed app, or the browser tab's origin. */
 
@@ -16,9 +17,7 @@ export function pushSupported(): boolean {
 
 /** iPhone and iPad only allow push once the app is on the Home Screen. */
 export function needsInstallFirst(): boolean {
-  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-  return ios && !standalone;
+  return thisDevice() === "iphone" && !isInstalled();
 }
 
 function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {

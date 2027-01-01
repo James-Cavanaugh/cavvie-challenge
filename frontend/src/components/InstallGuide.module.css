@@ -1,0 +1,71 @@
+.guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--volt);
+  color: var(--on-volt);
+  font-weight: 700;
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.text strong {
+  font-size: var(--text-title);
+  font-weight: 700;
+}
+
+.text span {
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.text button {
+  margin-top: var(--space-2);
+}
+
+.icon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--volt-text);
+}
+
+.after {
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+  text-wrap: pretty;
+}
+
+.added {
+  text-wrap: pretty;
+}

@@ -11,9 +11,11 @@ import "@fontsource/barlow-semi-condensed/500.css";
 import "@fontsource/barlow-semi-condensed/600.css";
 import "./styles/base.css";
 import { initAppearance } from "./theme/appearance";
+import { watchInstall } from "./lib/install";
 import { App } from "./App";
 
 initAppearance();
+watchInstall();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

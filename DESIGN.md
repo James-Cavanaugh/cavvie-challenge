@@ -338,6 +338,7 @@ Code: `screens/setup/`. Shown after sign-up, at each visit to the preview, and f
 - The old page slides out, then the parts of the next one slide in one after another, the way you are going. Header and footer stay put.
 - Each page saves on Continue. Pages are history entries, so the browser's Back works and a reload stays put.
 - Pick-one answers are full-width rows with a tick; the chosen one gets a Volt outline on Volt Surface.
+- The home screen page comes after the last question, with its message in large type on a Volt block. It shows steps for the phone in hand, or one button where the browser can install. Skipping setup on a phone still lands here. It is left out when the app runs from its icon.
 - The last question changes the real theme and palette live, beside a sample post. The closing page sums up the answers and says where Settings is.
 
 ### Preview

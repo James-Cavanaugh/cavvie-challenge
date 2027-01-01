@@ -6,11 +6,13 @@ import { ArrowRight, Bell, ChevronLeft, Eye, Palette, Scale, SlidersHorizontal, 
 import type { Activity, MacroSplit, Nutrition, Sex } from "../../data/types";
 import { Logo } from "../../components/AppShell";
 import { DevicePush } from "../../components/DevicePush";
+import { InstallGuide } from "../../components/InstallGuide";
 import { ColorPicker, ThemePicker } from "../../components/LookPicker";
 import { RestTimerSettings } from "../../components/RestTimerSettings";
 import { useToast } from "../../components/Toast";
 import { Button, Chip, Field, Segmented, Select, Toggle } from "../../components/ui";
 import { errorMessage } from "../../lib/api";
+import { isInstalled, thisDevice, useInstallState } from "../../lib/install";
 import { ACTIVITY, SPLITS, fuelFor, heightFrom, plausibleBirthYear, weeklyPounds } from "../../lib/nutrition";
 import { HOURS, NOTIFY, hourLabel, timeZones } from "../../lib/settings";
 import { cx, fmt } from "../../lib/util";
@@ -24,18 +26,24 @@ import { OptionCards } from "./OptionCards";
 import { SamplePost } from "./SamplePost";
 import s from "./Setup.module.css";
 
-type StepId = "welcome" | "you" | "activity" | "food" | "notify" | "look" | "done";
+type StepId = "welcome" | "you" | "activity" | "food" | "notify" | "look" | "install" | "done";
 type Aim = "lose" | "keep" | "gain";
 
-const STEPS: { id: StepId; title: string; intro: string }[] = [
+const ON_PHONE = thisDevice() !== "computer";
+
+const ALL_STEPS: { id: StepId; title: string; intro: string }[] = [
   { id: "welcome", title: "", intro: "" },
   { id: "you", title: "A little about you", intro: "Your calorie estimate uses these. Leave out anything you’d rather not share." },
   { id: "activity", title: "How active are you?", intro: "Think of a usual week, training included." },
   { id: "food", title: "What’s your eating goal?", intro: "Your body burns a certain number of calories a day. Eat less than that and you lose weight, eat more and you gain. Only you see this." },
   { id: "notify", title: "What should we tell you about?", intro: "Pick what’s worth a notification." },
   { id: "look", title: "Make it yours", intro: "Tap a color or a background and the whole app changes. Most backgrounds follow your mouse or finger, so move around." },
+  { id: "install", title: ON_PHONE ? "Add Cavvie to your home screen" : "Put Cavvie on your phone", intro: "" },
   { id: "done", title: "You’re all set", intro: "" },
 ];
+// Opened from its icon, the app is already where it should be.
+const STEPS = ALL_STEPS.filter((x) => x.id !== "install" || !isInstalled());
+const INSTALL = STEPS.findIndex((x) => x.id === "install");
 const QUESTIONS = STEPS.length - 2;
 
 const AIMS: { value: Aim; label: string; hint: string; icon: LucideIcon }[] = [
@@ -54,7 +62,9 @@ export default function Setup({ onClose }: { onClose: () => void }) {
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
-  const at = Math.min(Math.max(Number((location.state as { setup?: number } | null)?.setup) || 0, 0), STEPS.length - 1);
+  // `depth` is set when skipping jumped ahead: how many pages the history holds.
+  const here = location.state as { setup?: number; depth?: number } | null;
+  const at = Math.min(Math.max(Number(here?.setup) || 0, 0), STEPS.length - 1);
   const step = STEPS[at];
 
   const [feet, setFeet] = useState(me.heightIn ? String(Math.floor(me.heightIn / 12)) : "");
@@ -65,6 +75,7 @@ export default function Setup({ onClose }: { onClose: () => void }) {
   const [timezone, setTimezone] = useState(me.timezone);
   const [busy, setBusy] = useState(false);
   const [checked, setChecked] = useState(false); // errors show after the first try to continue
+  const installed = useInstallState() === "added";
   const zones = useMemo(() => timeZones(me.timezone), [me.timezone]);
 
   // Which way the pages slide.
@@ -118,7 +129,7 @@ export default function Setup({ onClose }: { onClose: () => void }) {
   const next = async (e: FormEvent) => {
     e.preventDefault();
     if (busy || arrived.current !== at) return;
-    if (step.id === "done") return close();
+    if (step.id === "done" || here?.depth) return close();
     if (step.id === "you" && (heightError || bornError)) return setChecked(true);
     const patch = answers();
     if (Object.keys(patch).length) {
@@ -139,13 +150,19 @@ export default function Setup({ onClose }: { onClose: () => void }) {
   const close = (to?: string) => {
     onClose();
     if (to) navigate(to, { replace: true });
-    else if (at > 0) navigate(-at);
+    else if (at > 0) navigate(-(here?.depth ?? at));
   };
 
   const skip = async () => {
     setBusy(true);
     try {
       await updateMe({ setupDone: true });
+      // Skipping the questions still shows a phone how to get the app.
+      if (INSTALL > 0 && ON_PHONE && !PREVIEW) {
+        navigate(location.pathname, { state: { setup: INSTALL, depth: at + 1 } });
+        setBusy(false);
+        return;
+      }
       close();
       toast("Skipped. It’s all in Settings when you want it.");
     } catch (err) {
@@ -163,7 +180,7 @@ export default function Setup({ onClose }: { onClose: () => void }) {
       <header className={s.top}>
         <div className={s.topRow}>
           <Logo />
-          {step.id !== "done" && (
+          {step.id !== "done" && step.id !== "install" && (
             <Button variant="ghost" onClick={skip} disabled={busy} className={s.skip}>
               Skip setup
             </Button>
@@ -194,7 +211,7 @@ export default function Setup({ onClose }: { onClose: () => void }) {
 
           {step.id === "welcome" && (
             <>
-              <p className={s.lead}>Five quick questions set up your calories, your notifications and how the app looks. It takes about two minutes.</p>
+              <p className={s.lead}>{INSTALL > 0 ? "Six quick steps set up your calories, your notifications and how the app looks, and put it on your phone." : "Five quick questions set up your calories, your notifications and how the app looks."} It takes about two minutes.</p>
               <ul className={s.points}>
                 <Point icon={Utensils} title="Daily calories that fit you" text="From your height, activity and goal." />
                 <Point icon={Eye} title="Your group sees what you log" text="To hide your calories, steps or other numbers, go to Settings. Weigh-ins are always shared." />
@@ -352,6 +369,26 @@ export default function Setup({ onClose }: { onClose: () => void }) {
             </div>
           )}
 
+          {step.id === "install" && (
+            <>
+              <div className={s.must}>
+                <img src="/icon-192.png" alt="" width={72} height={72} />
+                <div>
+                  <p className={s.mustTitle}>You need to do this</p>
+                  <p>It puts a Cavvie icon on your phone, so you can open it like any other app, with no browser.</p>
+                </div>
+              </div>
+              <div className={s.card}>
+                <InstallGuide />
+              </div>
+              {ON_PHONE && !installed && (
+                <Button type="submit" variant="ghost" className={s.notNow}>
+                  I’ll do it later
+                </Button>
+              )}
+            </>
+          )}
+
           {step.id === "done" && (
             <>
               <dl className={s.summary}>
@@ -380,7 +417,7 @@ export default function Setup({ onClose }: { onClose: () => void }) {
 
         <footer className={s.foot}>
           <div className={s.footInner}>
-            <p className={s.later}>{step.id === "done" ? "Change any of it in Settings, any time." : step.id === "welcome" ? "You can change everything later in Settings." : "You can change this later in Settings."}</p>
+            <p className={s.later}>{step.id === "done" ? "Change any of it in Settings, any time." : step.id === "install" ? "These steps are in Settings too." : step.id === "welcome" ? "You can change everything later in Settings." : "You can change this later in Settings."}</p>
             <div className={s.actions}>
               {asking && (
                 <Button size="lg" icon={ChevronLeft} onClick={() => navigate(-1)} disabled={busy}>
@@ -393,7 +430,7 @@ export default function Setup({ onClose }: { onClose: () => void }) {
                 </Button>
               )}
               <Button type="submit" variant="primary" size="lg" disabled={busy} className={s.go}>
-                {step.id === "welcome" ? "Get started" : step.id === "look" ? "Finish" : step.id === "done" ? "Open the app" : "Continue"}
+                {step.id === "welcome" ? "Get started" : step.id === "look" && INSTALL < 0 ? "Finish" : step.id === "install" && ON_PHONE ? "I added it" : step.id === "done" ? "Open the app" : "Continue"}
                 <ArrowRight size={20} strokeWidth={2.25} aria-hidden />
               </Button>
             </div>
